@@ -1,0 +1,33 @@
+[Unit]
+Description=IMSI Catcher API - IMSI Catcher
+After=network.target osmo-hlr.service osmo-msc.service
+Requires=osmo-hlr.service
+
+[Service]
+Type=simple
+User=imsi-catcher
+Group=imsi-catcher
+WorkingDirectory=/opt/imsi-catcher
+Environment=PYTHONPATH=/opt/imsi-catcher
+EnvironmentFile=/opt/imsi-catcher/.env
+
+ExecStart=/opt/imsi-catcher/venv/bin/gunicorn \
+    --workers 2 \
+    --bind 127.0.0.1:5000 \
+    --access-logfile /var/log/imsi-catcher/access.log \
+    --error-logfile /var/log/imsi-catcher/error.log \
+    --capture-output \
+    src.api.rest_api:app
+
+Restart=always
+RestartSec=5
+
+# Securite
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/imsi-catcher /var/log/imsi-catcher
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

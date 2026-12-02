@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  # API REST et Dashboard
+  imsi-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: imsi-catcher-api
+    ports:
+      - "5000:5000"
+      - "5001:5001"  # HTTPS
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config:ro
+    environment:
+      - IMSI_DB_PATH=/app/data/imsi_catcher.db
+      - IMSI_SECRET_KEY=${IMSI_SECRET_KEY:-change-this-in-production-32chars}
+      - MSC_HOST=osmo-msc
+      - MSC_PORT=4254
+      - FLASK_ENV=production
+    restart: unless-stopped
+    depends_on:
+      - osmo-msc
+    networks:
+      - imsi-net
+
+  # Osmocom Mobile Switching Center
+  osmo-msc:
+    image: osmocom/osmo-msc:latest
+    container_name: osmo-msc
+    volumes:
+      - ./config/osmocom/osmo-msc.cfg:/etc/osmocom/osmo-msc.cfg:ro
+    ports:
+      - "4254:4254"  # VTY
+    networks:
+      - imsi-net
+    restart: unless-stopped
+
+  # Osmocom Base Station Controller
+  osmo-bsc:
+    image: osmocom/osmo-bsc:latest
+    container_name: osmo-bsc
+    volumes:
+      - ./config/osmocom/osmo-bsc.cfg:/etc/osmocom/osmo-bsc.cfg:ro
+    depends_on:
+      - osmo-msc
+    networks:
+      - imsi-net
+    restart: unless-stopped
+
+  # Osmocom Home Location Register
+  osmo-hlr:
+    image: osmocom/osmo-hlr:latest
+    container_name: osmo-hlr
+    volumes:
+      - ./config/osmocom/osmo-hlr.cfg:/etc/osmocom/osmo-hlr.cfg:ro
+      - ./data/hlr.db:/var/lib/osmocom/hlr.db
+    networks:
+      - imsi-net
+    restart: unless-stopped
+
+  # Scanner GSMTAP receiver
+  gsmtap-receiver:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gsmtap-receiver
+    command: python main.py scan --port 4729
+    ports:
+      - "4729:4729/udp"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - IMSI_DB_PATH=/app/data/imsi_catcher.db
+    networks:
+      - imsi-net
+    restart: unless-stopped
+
+networks:
+  imsi-net:
+    driver: bridge
+
+volumes:
+  data:
+  logs:

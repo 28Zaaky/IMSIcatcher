@@ -1,0 +1,23 @@
+# Fail2ban jail for IMSI Catcher
+# Append to /etc/fail2ban/jail.local
+
+[imsi-catcher]
+enabled = true
+port = 443
+filter = imsi-catcher
+logpath = /var/log/imsi-catcher/api.log
+maxretry = 5
+findtime = 300
+bantime = 3600
+action = iptables-multiport[name=imsi-catcher, port="80,443", protocol=tcp]
+
+# Aggressive settings for auth brute force
+[imsi-catcher-auth]
+enabled = true
+port = 443
+filter = imsi-catcher
+logpath = /var/log/imsi-catcher/api.log
+maxretry = 3
+findtime = 600
+bantime = 86400
+action = iptables-multiport[name=imsi-catcher-auth, port="80,443", protocol=tcp]

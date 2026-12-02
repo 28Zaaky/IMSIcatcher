@@ -1,0 +1,26 @@
+# IMSI Catcher - Python Dependencies
+
+# Web API
+flask>=3.0.0
+flask-cors>=4.0.0
+gunicorn>=21.0.0
+
+# Utilities
+python-dateutil>=2.8.0
+requests>=2.31.0
+
+# Crypto/Auth
+argon2-cffi>=23.1.0
+pyjwt>=2.8.0
+cryptography>=41.0.0
+pyotp>=2.9.0
+
+# Logging
+python-json-logger>=2.0.0
+
+# SIM card programming (pySim)
+# Install from git: pip install git+https://github.com/osmocom/pysim
+pyscard>=2.0.0
+
+# Passive scanner (gr-gsm)
+scapy>=2.5.0

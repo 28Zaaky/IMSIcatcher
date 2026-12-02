@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMSI CATCHER // LOGIN</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --green: #4ade80;
+            --green-dim: #22c55e;
+            --green-dark: #166534;
+            --red: #f87171;
+            --amber: #fbbf24;
+            --black: #0c0c0c;
+            --border: #2a2a2a;
+            --gray: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Share Tech Mono', 'Courier New', monospace;
+            background: linear-gradient(180deg, #0a0a0a 0%, #0f0f0f 100%);
+            color: var(--green);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+
+        .login-container {
+            border: 1px solid var(--border);
+            padding: 2.5rem;
+            width: 420px;
+            max-width: 95%;
+            background: var(--gray);
+            border-radius: 6px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+
+        .login-title {
+            font-family: 'VT323', monospace;
+            font-size: 1.4rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: var(--green);
+            letter-spacing: 2px;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.7rem;
+            color: #777;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.4);
+            color: #ddd;
+            font-family: inherit;
+            font-size: 0.95rem;
+            border-radius: 3px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--green-dim);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .form-group input::placeholder {
+            color: #555;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.85rem;
+            border: 1px solid var(--green-dim);
+            background: transparent;
+            color: var(--green);
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.15s ease;
+            margin-top: 0.75rem;
+            border-radius: 3px;
+        }
+
+        .btn:hover {
+            background: var(--green-dim);
+            color: var(--black);
+        }
+
+        .error-msg {
+            color: var(--red);
+            font-size: 0.8rem;
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        .footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.65rem;
+            color: #555;
+        }
+
+        .warning-box {
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            background: rgba(251, 191, 36, 0.05);
+            padding: 0.6rem 0.75rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.65rem;
+            color: var(--amber);
+            text-align: center;
+            border-radius: 3px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 1.5rem;
+                margin: 1rem;
+                width: calc(100% - 2rem);
+            }
+            .ascii-logo {
+                font-size: 0.35rem;
+                line-height: 0.45rem;
+            }
+            .login-title {
+                font-size: 1.2rem;
+            }
+            .form-group input {
+                padding: 0.65rem;
+                font-size: 0.9rem;
+            }
+            .btn {
+                padding: 0.75rem;
+                font-size: 0.85rem;
+            }
+            .warning-box {
+                font-size: 0.6rem;
+                padding: 0.5rem;
+            }
+        }
+
+        @media (max-height: 600px) {
+            .login-container {
+                padding: 1.25rem;
+            }
+            .ascii-logo {
+                display: none;
+            }
+            .form-group {
+                margin-bottom: 0.75rem;
+            }
+            .footer {
+                margin-top: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+
+        <h1 class="login-title">SYSTEM ACCESS</h1>
+        <p class="login-subtitle">AUTHORIZED ACCESS // RESTRICTED</p>
+
+        <div class="warning-box">
+            AUTHORIZED PERSONNEL ONLY - ALL ACCESS LOGGED
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>USERNAME</label>
+                <input type="text" id="username" placeholder="Enter username" required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>PASSWORD</label>
+                <input type="password" id="password" placeholder="Enter password" required>
+            </div>
+            <div class="form-group" id="totpGroup" style="display: none;">
+                <label>2FA CODE</label>
+                <input type="text" id="totpCode" placeholder="000000" maxlength="6">
+            </div>
+            <button type="submit" class="btn">AUTHENTICATE</button>
+        </form>
+
+        <div class="error-msg" id="errorMsg"></div>
+
+        <div class="loading" id="loading">
+            AUTHENTICATING...
+        </div>
+
+        <div class="footer">
+            IMSI CATCHER v2.0 // SECURE ACCESS PORTAL
+        </div>
+    </div>
+
+    <script>
+        if (localStorage.getItem('accessToken')) {
+            window.location.href = '/dashboard';
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const totpCode = document.getElementById('totpCode').value;
+
+            const errorMsg = document.getElementById('errorMsg');
+            const loading = document.getElementById('loading');
+
+            errorMsg.classList.remove('show');
+            loading.classList.add('show');
+
+            try {
+                const response = await fetch('/api/v1/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username,
+                        password,
+                        totp_code: totpCode || undefined
+                    })
+                });
+
+                const data = await response.json();
+                loading.classList.remove('show');
+
+                if (response.ok) {
+                    localStorage.setItem('accessToken', data.access_token);
+                    localStorage.setItem('refreshToken', data.refresh_token);
+                    localStorage.setItem('user', JSON.stringify({
+                        username: data.username,
+                        role: data.role
+                    }));
+
+                    window.location.href = '/dashboard';
+                } else {
+                    if (data.requires_2fa) {
+                        document.getElementById('totpGroup').style.display = 'block';
+                        errorMsg.textContent = '2FA CODE REQUIRED';
+                        errorMsg.classList.add('show');
+                    } else {
+                        errorMsg.textContent = data.error || 'AUTHENTICATION FAILED';
+                        errorMsg.classList.add('show');
+                    }
+                }
+            } catch (err) {
+                loading.classList.remove('show');
+                errorMsg.textContent = 'CONNECTION ERROR';
+                errorMsg.classList.add('show');
+            }
+        }
+
+    </script>
+</body>
+</html>

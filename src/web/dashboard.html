@@ -1,0 +1,3194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMSI CATCHER // ALERT</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --green: #4ade80;
+            --green-dim: #22c55e;
+            --green-dark: #166534;
+            --green-bg: rgba(74, 222, 128, 0.05);
+            --amber: #fbbf24;
+            --red: #f87171;
+            --black: #0c0c0c;
+            --dark: #111111;
+            --gray: #1a1a1a;
+            --border: #2a2a2a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Share Tech Mono', 'Courier New', monospace;
+            background: linear-gradient(180deg, #0a0a0a 0%, #0f0f0f 100%);
+            color: var(--green);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+
+        .header {
+            background: rgba(15, 15, 15, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'VT323', monospace;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+            font-weight: normal;
+        }
+
+        .header .status {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--red);
+            box-shadow: 0 0 5px var(--red);
+        }
+
+        .status-dot.online {
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 220px 1fr 280px;
+            height: calc(100vh - 50px);
+        }
+
+        .sidebar {
+            background: rgba(15, 15, 15, 0.98);
+            border-right: 1px solid var(--border);
+            padding: 1rem 0.5rem;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            font-size: 0.65rem;
+            color: #555;
+            margin-bottom: 0.75rem;
+            padding: 0 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 0.6rem 0.75rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            margin-bottom: 3px;
+            border-left: 2px solid transparent;
+            font-size: 0.8rem;
+            color: #888;
+            border-radius: 0 3px 3px 0;
+        }
+
+        .nav-item:hover {
+            background: rgba(74, 222, 128, 0.1);
+            border-left-color: var(--green-dim);
+            color: var(--green);
+        }
+
+        .nav-item.active {
+            background: rgba(74, 222, 128, 0.15);
+            border-left-color: var(--green);
+            color: var(--green);
+        }
+
+
+        .main {
+            padding: 1.25rem 1.5rem;
+            overflow-y: auto;
+            background: transparent;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .section-title {
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--green);
+        }
+
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            border: 1px solid var(--border);
+            padding: 1.25rem;
+            background: var(--gray);
+            border-radius: 4px;
+        }
+
+        .stat-card .label {
+            font-size: 0.7rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-family: 'VT323', monospace;
+            font-size: 2.2rem;
+            color: var(--green);
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            margin-bottom: 1.25rem;
+            background: var(--gray);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .card-header h2 {
+            font-size: 0.8rem;
+            font-weight: normal;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #aaa;
+        }
+
+        .card-body {
+            padding: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.6rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #666;
+            letter-spacing: 1px;
+            background: rgba(0, 0, 0, 0.3);
+            font-weight: normal;
+        }
+
+        tr:hover {
+            background: rgba(74, 222, 128, 0.05);
+        }
+
+        td {
+            color: #ccc;
+        }
+
+        .btn {
+            padding: 0.4rem 0.75rem;
+            border: 1px solid var(--green-dim);
+            background: transparent;
+            color: var(--green);
+            font-family: inherit;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-transform: uppercase;
+            border-radius: 3px;
+        }
+
+        .btn:hover {
+            background: var(--green-dim);
+            color: var(--black);
+        }
+
+        .btn-danger {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .btn-danger:hover {
+            background: var(--red);
+            color: var(--black);
+        }
+
+        .btn-amber {
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
+        .btn-amber:hover {
+            background: var(--amber);
+            color: var(--black);
+        }
+
+        .btn-red {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .btn-red:hover {
+            background: var(--red);
+            color: var(--black);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.4);
+            color: #ddd;
+            font-family: inherit;
+            font-size: 0.85rem;
+            border-radius: 3px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--green-dim);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #555;
+        }
+
+        .form-group {
+            margin-bottom: 0.75rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-size: 0.75rem;
+            color: var(--green-dim);
+            text-transform: uppercase;
+        }
+
+        .badge {
+            padding: 0.2rem 0.5rem;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 2px;
+        }
+
+        .badge-mo {
+            background: rgba(251, 191, 36, 0.15);
+            color: var(--amber);
+        }
+
+        .badge-mt {
+            background: rgba(74, 222, 128, 0.15);
+            color: var(--green);
+        }
+
+        .badge-success {
+            background: rgba(74, 222, 128, 0.15);
+            color: var(--green);
+        }
+
+        .badge-error {
+            background: rgba(248, 113, 113, 0.15);
+            color: var(--red);
+        }
+
+        .right-panel {
+            background: rgba(15, 15, 15, 0.98);
+            border-left: 1px solid var(--border);
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .right-panel h3 {
+            font-size: 0.75rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+        }
+
+        .sms-item {
+            border: 1px solid var(--border);
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.75rem;
+            background: var(--gray);
+            border-radius: 4px;
+        }
+
+        .sms-item .meta {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            margin-bottom: 0.4rem;
+            font-size: 0.65rem;
+        }
+
+        .sms-item .direction.mo {
+            color: var(--amber);
+        }
+
+        .sms-item .direction.mt {
+            color: var(--green);
+        }
+
+        .sms-item .content {
+            word-break: break-word;
+            color: #bbb;
+            line-height: 1.4;
+        }
+
+        .imsi {
+            font-family: 'VT323', monospace;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .search-box {
+            margin-bottom: 0.75rem;
+        }
+
+        .search-box input {
+            border-color: var(--green-dim);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .tab {
+            padding: 0.3rem 0.75rem;
+            cursor: pointer;
+            font-size: 0.75rem;
+            border: 1px solid var(--green-dark);
+            background: transparent;
+            color: var(--green-dim);
+            text-transform: uppercase;
+        }
+
+        .tab:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .tab.active {
+            border-color: var(--green);
+            background: var(--green);
+            color: var(--black);
+        }
+
+
+
+        .progress-bar {
+            height: 12px;
+            border: 1px solid var(--green-dark);
+            background: var(--black);
+        }
+
+        .progress-bar .fill {
+            height: 100%;
+            background: var(--green);
+            box-shadow: 0 0 5px var(--green);
+            transition: width 0.3s;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            border: 1px solid var(--green);
+            background: var(--black);
+            padding: 1rem;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 0 20px var(--green);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--green-dark);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--green);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--green);
+            background: var(--black);
+            display: none;
+            z-index: 1001;
+            font-size: 0.85rem;
+        }
+
+        .toast.show {
+            display: block;
+            animation: slideIn 0.2s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--black);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--green-dark);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--green-dim);
+        }
+
+        .system-log {
+            font-size: 0.7rem;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            max-height: 150px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 3px;
+        }
+
+        .system-log .line {
+            margin-bottom: 0.25rem;
+            color: #777;
+        }
+
+        .system-log .time {
+            color: #555;
+        }
+
+        .system-log .ok {
+            color: var(--green);
+        }
+
+        .system-log .err {
+            color: var(--red);
+        }
+
+        .system-log .warn {
+            color: var(--amber);
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .container {
+                grid-template-columns: 200px 1fr 250px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .container {
+                grid-template-columns: 180px 1fr;
+            }
+            .right-panel {
+                display: none;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+                min-height: calc(100vh - 50px);
+            }
+            .sidebar {
+                display: none;
+                position: fixed;
+                top: 50px;
+                left: 0;
+                width: 250px;
+                height: calc(100vh - 50px);
+                z-index: 100;
+                background: var(--gray);
+            }
+            .sidebar.open {
+                display: block;
+            }
+            .header {
+                padding: 0.5rem 1rem;
+            }
+            .header h1 {
+                font-size: 1rem;
+            }
+            .header .status {
+                gap: 0.75rem;
+                font-size: 0.75rem;
+            }
+            .status-indicator span {
+                display: none;
+            }
+            .main {
+                padding: 1rem;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem;
+            }
+            .stat-card {
+                padding: 1rem;
+            }
+            .stat-card .value {
+                font-size: 1.8rem;
+            }
+            .card-body {
+                padding: 0.75rem;
+                overflow-x: auto;
+            }
+            table {
+                font-size: 0.7rem;
+                min-width: 500px;
+            }
+            th, td {
+                padding: 0.4rem;
+            }
+            .btn {
+                padding: 0.35rem 0.5rem;
+                font-size: 0.65rem;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 0.85rem;
+            }
+            .tabs {
+                flex-wrap: wrap;
+            }
+            .tab {
+                flex: 1;
+                text-align: center;
+                min-width: 60px;
+            }
+        }
+
+        /* Menu toggle button - mobile */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--green);
+            padding: 0.4rem 0.6rem;
+            cursor: pointer;
+            border-radius: 3px;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* Overlay for mobile menu */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 50px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 99;
+        }
+
+        .sidebar-overlay.open {
+            display: block;
+        }
+
+        /* Height adaptations */
+        @media (max-height: 700px) {
+            .stat-card {
+                padding: 0.75rem;
+            }
+            .stat-card .value {
+                font-size: 1.6rem;
+            }
+            .card-header {
+                padding: 0.5rem 0.75rem;
+            }
+            .card-body {
+                padding: 0.5rem;
+            }
+            .nav-item {
+                padding: 0.4rem 0.75rem;
+            }
+        }
+
+        @media (max-height: 500px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+                margin-bottom: 0.75rem;
+            }
+            .stat-card .label {
+                font-size: 0.6rem;
+            }
+            .stat-card .value {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMenu()"></div>
+
+    <div class="header">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+            <h1>IMSI CATCHER</h1>
+        </div>
+        <div class="status">
+            <div class="status-indicator">
+                <div class="status-dot" id="apiStatus"></div>
+                <span>API</span>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot" id="btsStatus"></div>
+                <span>BTS</span>
+            </div>
+            <span id="currentTime" style="color: var(--green-dim);"></span>
+            <span id="currentUser" style="color: var(--amber);"></span>
+            <button class="btn" onclick="logout()">LOGOUT</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <h3>MENU</h3>
+            <div class="nav-item active" data-panel="dashboard">DASHBOARD</div>
+            <div class="nav-item" data-panel="intercept">SMS_INTERCEPT</div>
+            <div class="nav-item" data-panel="targets">TARGETS</div>
+            <div class="nav-item" data-panel="send">SMS_INJECT</div>
+            <div class="nav-item" data-panel="broadcast">BROADCAST</div>
+            <div class="nav-item" data-panel="scanner">PASSIVE_SCAN</div>
+            <div class="nav-item" data-panel="templates">TEMPLATES</div>
+            <div class="nav-item" data-panel="schedule">SCHEDULE</div>
+            <div class="nav-item" data-panel="sim">SIM_PROFILES</div>
+            <div class="nav-item" data-panel="senderid">SENDER_ID</div>
+            <div class="nav-item" data-panel="config">SYS_CONFIG</div>
+            <div class="nav-item" data-panel="security">SECURITY</div>
+        </div>
+
+        <div class="main">
+            <!-- Dashboard Panel -->
+            <div class="panel active" id="dashboard">
+                <h2 class="section-title">SYSTEM STATUS</h2>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="label">SMS INTERCEPTED</div>
+                        <div class="value" id="statSmsTotal">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">ACTIVE TARGETS</div>
+                        <div class="value" id="statTargets">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">SMS INJECTED</div>
+                        <div class="value" id="statSmsSent">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">IMSI SCANNED</div>
+                        <div class="value" id="statImsiScanned">0</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>RECENT INTERCEPTS</h2>
+                        <button class="btn" onclick="refreshDashboard()">REFRESH</button>
+                    </div>
+                    <div class="card-body">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>TIME</th>
+                                    <th>DIR</th>
+                                    <th>SRC_IMSI</th>
+                                    <th>DST_IMSI</th>
+                                    <th>CONTENT</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentSmsTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>SYSTEM LOG</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="system-log" id="systemLog">
+                            <div class="line"><span class="time">[--:--:--]</span> <span class="ok">SYSTEM READY</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Intercept Panel -->
+            <div class="panel" id="intercept">
+                <h2 class="section-title">SMS INTERCEPTION</h2>
+
+                <div class="search-box">
+                    <input type="text" id="smsSearchInput" placeholder="SEARCH IMSI / CONTENT...">
+                </div>
+
+                <div class="tabs">
+                    <div class="tab active" data-filter="all">ALL</div>
+                    <div class="tab" data-filter="mo">MO (OUT)</div>
+                    <div class="tab" data-filter="mt">MT (IN)</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>CAPTURED SMS</h2>
+                        <div>
+                            <button class="btn" onclick="exportSms()">EXPORT</button>
+                            <button class="btn" onclick="refreshSms()">REFRESH</button>
+                        </div>
+                    </div>
+                    <div class="card-body" style="max-height: 450px; overflow-y: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>TIMESTAMP</th>
+                                    <th>DIR</th>
+                                    <th>SRC_IMSI</th>
+                                    <th>DST_IMSI</th>
+                                    <th>CONTENT</th>
+                                    <th>ACT</th>
+                                </tr>
+                            </thead>
+                            <tbody id="smsTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Targets Panel -->
+            <div class="panel" id="targets">
+                <h2 class="section-title">TARGET DATABASE</h2>
+
+                <!-- Bulk Actions Bar -->
+                <div class="bulk-actions" id="bulkActions" style="display: none; margin-bottom: 1rem; padding: 0.75rem; background: var(--gray); border: 1px solid var(--border); border-radius: 4px;">
+                    <span style="color: #888; margin-right: 1rem;"><span id="selectedCount">0</span> selected</span>
+                    <button class="btn" onclick="bulkSendSms()">SEND SMS TO ALL</button>
+                    <button class="btn" onclick="bulkExport()">EXPORT SELECTED</button>
+                    <button class="btn btn-amber" onclick="clearSelection()">CLEAR</button>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                    <div class="search-box" style="flex: 1; min-width: 200px; margin-bottom: 0;">
+                        <input type="text" id="targetSearchInput" placeholder="SEARCH IMSI..." oninput="filterTargets()">
+                    </div>
+                    <button class="btn" onclick="selectAllTargets()">SELECT ALL</button>
+                    <button class="btn" onclick="importTargets()">IMPORT LIST</button>
+                    <button class="btn" onclick="exportAllTargets()">EXPORT ALL</button>
+                    <button class="btn" onclick="refreshTargets()">REFRESH</button>
+                </div>
+
+                <!-- Import Modal -->
+                <div class="card" id="importCard" style="display: none; margin-bottom: 1rem;">
+                    <div class="card-header">
+                        <h2>IMPORT IMSI LIST</h2>
+                        <button class="btn btn-amber" onclick="document.getElementById('importCard').style.display='none'">CLOSE</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>PASTE IMSI LIST (one per line)</label>
+                            <textarea id="importImsis" rows="5" placeholder="208010123456789&#10;208010123456790&#10;..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>OR LOAD FILE</label>
+                            <input type="file" id="importFile" accept=".txt,.csv" onchange="loadImportFile(event)" style="border: none; padding: 0;">
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="importSaveDb" style="width: auto;">
+                            <label for="importSaveDb" style="margin: 0;">Save to database (permanent)</label>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn" onclick="processImport()">IMPORT</button>
+                            <button class="btn btn-amber" onclick="addTargetManual()">+ ADD MANUAL</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>TRACKED IMSI (<span id="targetCount">0</span>)</h2>
+                    </div>
+                    <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 30px;"><input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()"></th>
+                                    <th>IMSI</th>
+                                    <th>MSISDN</th>
+                                    <th>OPERATOR</th>
+                                    <th>COUNTRY</th>
+                                    <th>SMS_CNT</th>
+                                    <th>LAST_SEEN</th>
+                                    <th>ACT</th>
+                                </tr>
+                            </thead>
+                            <tbody id="targetsTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Send SMS Panel -->
+            <div class="panel" id="send">
+                <h2 class="section-title">SMS INJECTION</h2>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>INJECT SINGLE SMS</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>TARGET_IMSI</label>
+                            <input type="text" id="sendImsi" placeholder="001010000000001">
+                        </div>
+                        <div class="form-group">
+                            <label>SENDER_ID</label>
+                            <input type="text" id="sendSender" value="ALERT">
+                        </div>
+                        <div class="form-group">
+                            <label>MESSAGE</label>
+                            <textarea id="sendMessage" rows="4" placeholder="Enter message..."></textarea>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn" onclick="sendSms()">INJECT</button>
+                            <button class="btn btn-amber" onclick="clearSendForm()">CLEAR</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>INJECTION LOG</h2>
+                    </div>
+                    <div class="card-body">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>TIME</th>
+                                    <th>TARGET</th>
+                                    <th>MSG</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sentSmsTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Broadcast Panel -->
+            <div class="panel" id="broadcast">
+                <h2 class="section-title">MASS BROADCAST</h2>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <!-- Left: Config -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>TARGET LIST</h2>
+                            <div>
+                                <button class="btn" onclick="loadAllTargetsToBroadcast()">LOAD ALL TARGETS</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>IMSI LIST (one per line) - <span id="broadcastCount" style="color: var(--amber);">0</span> targets</label>
+                                <textarea id="broadcastImsis" rows="8" placeholder="001010000000001&#10;001010000000002&#10;..."></textarea>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                <button class="btn" onclick="document.getElementById('broadcastFile').click()">LOAD FILE</button>
+                                <button class="btn" onclick="validateBroadcastList()">VALIDATE</button>
+                                <button class="btn btn-amber" onclick="clearBroadcastList()">CLEAR</button>
+                                <input type="file" id="broadcastFile" accept=".txt,.csv" style="display: none;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Message -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>MESSAGE CONFIG</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>SENDER ID</label>
+                                <input type="text" id="broadcastSender" value="ALERT">
+                            </div>
+                            <div class="form-group">
+                                <label>MESSAGE (<span id="msgCharCount">0</span>/160 chars)</label>
+                                <textarea id="broadcastMessage" rows="4" placeholder="Enter message..." oninput="updateCharCount()"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>TEMPLATES</label>
+                                <select id="messageTemplate" onchange="loadTemplate()">
+                                    <option value="">-- Select template --</option>
+                                    <option value="alert">ALERT: Security notice</option>
+                                    <option value="verify">VERIFICATION: Confirm your identity</option>
+                                    <option value="info">INFO: Important information</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress & Execute -->
+                <div class="card" style="margin-top: 1rem;">
+                    <div class="card-header">
+                        <h2>EXECUTION</h2>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
+                            <button class="btn btn-danger" onclick="sendBroadcast()" style="padding: 0.75rem 2rem;">EXECUTE BROADCAST</button>
+                            <button class="btn btn-amber" onclick="stopBroadcast()" id="stopBtn" style="display: none;">STOP</button>
+                            <div style="flex: 1;">
+                                <div class="progress-bar">
+                                    <div class="fill" id="broadcastProgress" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; font-size: 0.8rem;">
+                            <div>STATUS: <span id="broadcastStatus" style="color: var(--green);">IDLE</span></div>
+                            <div>SENT: <span id="broadcastSent" style="color: var(--green);">0</span></div>
+                            <div>FAILED: <span id="broadcastFailed" style="color: var(--red);">0</span></div>
+                            <div>RATE: <span id="broadcastRate">0</span>/sec</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History -->
+                <div class="card" style="margin-top: 1rem;">
+                    <div class="card-header">
+                        <h2>BROADCAST HISTORY</h2>
+                    </div>
+                    <div class="card-body" style="max-height: 200px; overflow-y: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>TIME</th>
+                                    <th>TARGETS</th>
+                                    <th>SENT</th>
+                                    <th>FAILED</th>
+                                    <th>MESSAGE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="broadcastHistory">
+                                <tr><td colspan="5" style="color: #555; text-align: center;">No broadcasts yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scanner Panel -->
+            <div class="panel" id="scanner">
+                <h2 class="section-title">PASSIVE SCANNER</h2>
+
+                <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="stat-card">
+                        <div class="label">IMSI DETECTED</div>
+                        <div class="value" id="scannerImsiCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">CELLS</div>
+                        <div class="value" id="scannerCellCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">FREQ</div>
+                        <div class="value" id="scannerFreq">---</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>DETECTED CELLS</h2>
+                        <button class="btn" onclick="scanFrequencies()">START SCAN</button>
+                    </div>
+                    <div class="card-body">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ARFCN</th>
+                                    <th>FREQ</th>
+                                    <th>MCC</th>
+                                    <th>MNC</th>
+                                    <th>LAC</th>
+                                    <th>CID</th>
+                                    <th>PWR</th>
+                                    <th>OP</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cellsTable">
+                                <tr><td colspan="8" style="text-align:center; color: var(--green-dim);">
+                                    NO DATA - RUN SCANNER
+                                </td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Templates Panel -->
+            <div class="panel" id="templates">
+                <h2 class="section-title">SMS TEMPLATES</h2>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <!-- Create Template -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>CREATE TEMPLATE</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>TEMPLATE NAME</label>
+                                <input type="text" id="templateName" placeholder="alert_security">
+                            </div>
+                            <div class="form-group">
+                                <label>CATEGORY</label>
+                                <select id="templateCategory">
+                                    <option value="alert">ALERT</option>
+                                    <option value="verification">VERIFICATION</option>
+                                    <option value="info">INFO</option>
+                                    <option value="urgent">URGENT</option>
+                                    <option value="custom">CUSTOM</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>MESSAGE CONTENT</label>
+                                <textarea id="templateContent" rows="4" placeholder="Enter template message..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>VARIABLES (use {var_name})</label>
+                                <input type="text" id="templateVars" placeholder="name, date, code">
+                            </div>
+                            <button class="btn" onclick="saveTemplate()">SAVE TEMPLATE</button>
+                        </div>
+                    </div>
+
+                    <!-- Template List -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>SAVED TEMPLATES</h2>
+                            <button class="btn" onclick="refreshTemplates()">REFRESH</button>
+                        </div>
+                        <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>NAME</th>
+                                        <th>CATEGORY</th>
+                                        <th>PREVIEW</th>
+                                        <th>ACT</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="templatesTable">
+                                    <tr><td colspan="4" style="color: #555; text-align: center;">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Template Preview -->
+                <div class="card" style="margin-top: 1rem;">
+                    <div class="card-header">
+                        <h2>PREVIEW & TEST</h2>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <div class="form-group">
+                                    <label>SELECT TEMPLATE</label>
+                                    <select id="previewTemplate" onchange="loadTemplatePreview()">
+                                        <option value="">-- Select --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>VARIABLE VALUES (JSON)</label>
+                                    <input type="text" id="previewVars" placeholder='{"name": "John", "code": "1234"}'>
+                                </div>
+                                <button class="btn" onclick="renderTemplatePreview()">RENDER</button>
+                            </div>
+                            <div>
+                                <div class="form-group">
+                                    <label>RENDERED OUTPUT</label>
+                                    <div id="templateOutput" style="padding: 1rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border); min-height: 80px; color: #ccc;">
+                                        Select a template to preview
+                                    </div>
+                                </div>
+                                <button class="btn" onclick="useTemplateForSms()">USE FOR SMS</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Panel -->
+            <div class="panel" id="schedule">
+                <h2 class="section-title">SCHEDULED SMS</h2>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>CREATE SCHEDULED SMS</h2>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <div class="form-group">
+                                    <label>TARGET IMSI</label>
+                                    <input type="text" id="schedImsi" placeholder="208010123456789">
+                                </div>
+                                <div class="form-group">
+                                    <label>SENDER ID</label>
+                                    <input type="text" id="schedSender" value="ALERT">
+                                </div>
+                                <div class="form-group">
+                                    <label>MESSAGE</label>
+                                    <textarea id="schedMessage" rows="3" placeholder="Message content..."></textarea>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="form-group">
+                                    <label>SCHEDULE DATE</label>
+                                    <input type="date" id="schedDate">
+                                </div>
+                                <div class="form-group">
+                                    <label>SCHEDULE TIME</label>
+                                    <input type="time" id="schedTime">
+                                </div>
+                                <div class="form-group">
+                                    <label>PRIORITY</label>
+                                    <select id="schedPriority">
+                                        <option value="normal">NORMAL</option>
+                                        <option value="high">HIGH</option>
+                                        <option value="urgent">URGENT</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>MAX RETRIES</label>
+                                    <input type="number" id="schedRetries" value="3" min="0" max="10">
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                            <button class="btn" onclick="scheduleSms()">SCHEDULE</button>
+                            <button class="btn btn-amber" onclick="clearScheduleForm()">CLEAR</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 1rem;">
+                    <div class="card-header">
+                        <h2>SCHEDULED QUEUE (<span id="schedCount">0</span>)</h2>
+                        <div>
+                            <button class="btn" onclick="refreshSchedule()">REFRESH</button>
+                            <button class="btn btn-red" onclick="clearAllScheduled()">CLEAR ALL</button>
+                        </div>
+                    </div>
+                    <div class="card-body" style="max-height: 350px; overflow-y: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>TARGET</th>
+                                    <th>SCHEDULED</th>
+                                    <th>PRIORITY</th>
+                                    <th>STATUS</th>
+                                    <th>ACT</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scheduleTable">
+                                <tr><td colspan="6" style="color: #555; text-align: center;">No scheduled SMS</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Panel -->
+            <div class="panel" id="security">
+                <h2 class="section-title">SECURITY & AUDIT</h2>
+
+                <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+                    <div class="stat-card">
+                        <div class="label">FAILED LOGINS (24H)</div>
+                        <div class="value" id="secFailedLogins">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">BLOCKED IPS</div>
+                        <div class="value" id="secBlockedIps">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">ACTIVE SESSIONS</div>
+                        <div class="value" id="secActiveSessions">1</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">IDS ALERTS</div>
+                        <div class="value" id="secIdsAlerts">0</div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <!-- Audit Log -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>AUDIT LOG</h2>
+                            <button class="btn" onclick="refreshAuditLog()">REFRESH</button>
+                        </div>
+                        <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>TIME</th>
+                                        <th>USER</th>
+                                        <th>ACTION</th>
+                                        <th>IP</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="auditTable">
+                                    <tr><td colspan="4" style="color: #555; text-align: center;">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- IDS Alerts -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>IDS ALERTS</h2>
+                            <button class="btn" onclick="refreshIdsAlerts()">REFRESH</button>
+                        </div>
+                        <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>TIME</th>
+                                        <th>TYPE</th>
+                                        <th>SOURCE</th>
+                                        <th>SEVERITY</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="idsTable">
+                                    <tr><td colspan="4" style="color: var(--green); text-align: center;">No alerts - System secure</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Management -->
+                <div class="card" style="margin-top: 1rem;">
+                    <div class="card-header">
+                        <h2>USER MANAGEMENT</h2>
+                        <button class="btn" onclick="showAddUserForm()">+ ADD USER</button>
+                    </div>
+                    <div class="card-body">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>USERNAME</th>
+                                    <th>ROLE</th>
+                                    <th>2FA</th>
+                                    <th>LAST LOGIN</th>
+                                    <th>STATUS</th>
+                                    <th>ACT</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable">
+                                <tr><td colspan="6" style="color: #555; text-align: center;">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIM Profiles Panel -->
+            <div class="panel" id="sim">
+                <h2 class="section-title">SIM PROFILES</h2>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <!-- Add SIM Profile -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>ADD SIM PROFILE</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>IMSI</label>
+                                <input type="text" id="simImsi" placeholder="208010123456789" maxlength="15">
+                            </div>
+                            <div class="form-group">
+                                <label>MSISDN (Phone Number)</label>
+                                <input type="text" id="simMsisdn" placeholder="+33612345678">
+                            </div>
+                            <div class="form-group">
+                                <label>IMEI</label>
+                                <input type="text" id="simImei" placeholder="123456789012345" maxlength="15">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                                <div class="form-group">
+                                    <label>OPERATOR</label>
+                                    <select id="simOperator">
+                                        <option value="">Auto-detect</option>
+                                        <option value="Orange France">Orange France</option>
+                                        <option value="SFR">SFR</option>
+                                        <option value="Free Mobile">Free Mobile</option>
+                                        <option value="Bouygues Telecom">Bouygues Telecom</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>COUNTRY</label>
+                                    <select id="simCountry">
+                                        <option value="">Auto-detect</option>
+                                        <option value="France">France</option>
+                                        <option value="Belgique">Belgique</option>
+                                        <option value="Suisse">Suisse</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>NOTES</label>
+                                <input type="text" id="simNotes" placeholder="Target notes...">
+                            </div>
+                            <button class="btn" onclick="saveSIMProfile()">SAVE PROFILE</button>
+                        </div>
+                    </div>
+
+                    <!-- SIM Lookup -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>LOOKUP</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>SEARCH BY MSISDN</label>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <input type="text" id="lookupMsisdn" placeholder="+33612345678" style="flex: 1;">
+                                    <button class="btn" onclick="lookupByMsisdn()">SEARCH</button>
+                                </div>
+                            </div>
+                            <div id="lookupResult" style="margin-top: 1rem; padding: 1rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border); display: none;">
+                                <div style="color: #888; font-size: 0.75rem;">RESULT</div>
+                                <div id="lookupData" style="margin-top: 0.5rem;"></div>
+                            </div>
+                            <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                                <div style="font-size: 0.75rem; color: #666; margin-bottom: 0.5rem;">MCC/MNC DECODER</div>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <input type="text" id="mccInput" placeholder="MCC" style="width: 80px;" maxlength="3">
+                                    <input type="text" id="mncInput" placeholder="MNC" style="width: 80px;" maxlength="3">
+                                    <button class="btn" onclick="decodeMccMnc()">DECODE</button>
+                                </div>
+                                <div id="mccResult" style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--green);"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SIM Profiles List -->
+                <div class="card" style="margin-top: 1rem;">
+                    <div class="card-header">
+                        <h2>SIM PROFILES (<span id="simCount">0</span>)</h2>
+                        <button class="btn" onclick="refreshSIMProfiles()">REFRESH</button>
+                    </div>
+                    <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>IMSI</th>
+                                    <th>MSISDN</th>
+                                    <th>IMEI</th>
+                                    <th>OPERATOR</th>
+                                    <th>COUNTRY</th>
+                                    <th>NOTES</th>
+                                    <th>ACT</th>
+                                </tr>
+                            </thead>
+                            <tbody id="simTable">
+                                <tr><td colspan="7" style="color: #555; text-align: center;">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sender ID Panel -->
+            <div class="panel" id="senderid">
+                <h2 class="section-title">SENDER ID & SHORTCODES</h2>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <!-- Sender ID Validator -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>SENDER ID VALIDATOR</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>SENDER ID VALUE</label>
+                                <input type="text" id="sidValue" placeholder="ALERT or +33612345678">
+                            </div>
+                            <div class="form-group">
+                                <label>TYPE (optional - auto-detect)</label>
+                                <select id="sidType">
+                                    <option value="">Auto-detect</option>
+                                    <option value="alphanumeric">Alphanumeric (max 11 chars)</option>
+                                    <option value="numeric">Numeric (max 15 digits)</option>
+                                    <option value="shortcode">Shortcode (4-6 digits)</option>
+                                </select>
+                            </div>
+                            <button class="btn" onclick="validateSenderID()">VALIDATE</button>
+                            <div id="sidResult" style="margin-top: 1rem; padding: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border); display: none;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Preset Sender IDs -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>PRESETS</h2>
+                        </div>
+                        <div class="card-body">
+                            <div style="font-size: 0.75rem; color: #888; margin-bottom: 0.75rem;">Click to use</div>
+                            <div id="sidPresets" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                <span class="badge badge-success" style="cursor: pointer;" onclick="useSenderPreset('ALERT')">ALERT</span>
+                                <span class="badge badge-success" style="cursor: pointer;" onclick="useSenderPreset('POLICE')">POLICE</span>
+                                <span class="badge badge-success" style="cursor: pointer;" onclick="useSenderPreset('IMPOTS')">IMPOTS</span>
+                                <span class="badge badge-success" style="cursor: pointer;" onclick="useSenderPreset('AMELI')">AMELI</span>
+                                <span class="badge badge-mo" style="cursor: pointer;" onclick="useSenderPreset('BANQUE')">BANQUE</span>
+                                <span class="badge badge-mo" style="cursor: pointer;" onclick="useSenderPreset('VERIFICATION')">VERIFICATION</span>
+                                <span class="badge badge-error" style="cursor: pointer;" onclick="useSenderPreset('ALERTE')">ALERTE</span>
+                                <span class="badge badge-error" style="cursor: pointer;" onclick="useSenderPreset('URGENT')">URGENT</span>
+                            </div>
+                            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                                <div style="font-size: 0.75rem; color: #888; margin-bottom: 0.5rem;">Shortcodes</div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                    <span class="badge badge-success" style="cursor: pointer;" onclick="useSenderPreset('36100')">36100</span>
+                                    <span class="badge badge-success" style="cursor: pointer;" onclick="useSenderPreset('80800')">80800</span>
+                                    <span class="badge badge-error" style="cursor: pointer;" onclick="useSenderPreset('114')">114</span>
+                                    <span class="badge badge-error" style="cursor: pointer;" onclick="useSenderPreset('197')">197</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shortcodes Management -->
+                <div class="card" style="margin-top: 1rem;">
+                    <div class="card-header">
+                        <h2>SHORTCODES</h2>
+                        <button class="btn" onclick="showAddShortcode()">+ ADD</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="addShortcodeForm" style="display: none; margin-bottom: 1rem; padding: 1rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border);">
+                            <div style="display: grid; grid-template-columns: 100px 1fr 1fr auto; gap: 0.5rem; align-items: end;">
+                                <div class="form-group" style="margin: 0;">
+                                    <label>CODE</label>
+                                    <input type="text" id="scCode" placeholder="36100" maxlength="6">
+                                </div>
+                                <div class="form-group" style="margin: 0;">
+                                    <label>NAME</label>
+                                    <input type="text" id="scName" placeholder="Service name">
+                                </div>
+                                <div class="form-group" style="margin: 0;">
+                                    <label>DESCRIPTION</label>
+                                    <input type="text" id="scDesc" placeholder="Description">
+                                </div>
+                                <div style="display: flex; gap: 0.25rem;">
+                                    <button class="btn" onclick="saveShortcode()">SAVE</button>
+                                    <button class="btn btn-amber" onclick="hideAddShortcode()">X</button>
+                                </div>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>CODE</th>
+                                    <th>NAME</th>
+                                    <th>DESCRIPTION</th>
+                                    <th>CATEGORY</th>
+                                    <th>ACT</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shortcodesTable">
+                                <tr><td colspan="5" style="color: #555; text-align: center;">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Quick Send with Custom SID -->
+                <div class="card" style="margin-top: 1rem;">
+                    <div class="card-header">
+                        <h2>QUICK SEND (Custom Sender)</h2>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: grid; grid-template-columns: 1fr 150px 2fr auto; gap: 0.75rem; align-items: end;">
+                            <div class="form-group" style="margin: 0;">
+                                <label>TARGET IMSI</label>
+                                <input type="text" id="qsImsi" placeholder="208010123456789">
+                            </div>
+                            <div class="form-group" style="margin: 0;">
+                                <label>SENDER ID</label>
+                                <input type="text" id="qsSender" value="ALERT">
+                            </div>
+                            <div class="form-group" style="margin: 0;">
+                                <label>MESSAGE</label>
+                                <input type="text" id="qsMessage" placeholder="Message text...">
+                            </div>
+                            <button class="btn" onclick="quickSendSms()">SEND</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Config Panel -->
+            <div class="panel" id="config">
+                <h2 class="section-title">SYSTEM CONFIG</h2>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>API SETTINGS</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>API_URL</label>
+                            <input type="text" id="configApiUrl" value="http://localhost:5000">
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn" onclick="saveConfig()">SAVE</button>
+                            <button class="btn" onclick="testConnection()">TEST</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>SYSTEM STATUS</h2>
+                    </div>
+                    <div class="card-body" id="systemStatus" style="font-size: 0.8rem;">
+                        LOADING...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <h3>LIVE FEED</h3>
+            <div id="liveSmsPanel">
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="sendModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>INJECT SMS</h3>
+                <button class="modal-close" onclick="closeModal('sendModal')">X</button>
+            </div>
+            <div class="form-group">
+                <label>TARGET_IMSI</label>
+                <input type="text" id="modalImsi" readonly>
+            </div>
+            <div class="form-group">
+                <label>MESSAGE</label>
+                <textarea id="modalMessage" rows="3"></textarea>
+            </div>
+            <button class="btn" onclick="sendModalSms()">INJECT</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Config
+        const API_URL = window.location.origin;
+        let accessToken = localStorage.getItem('accessToken');
+        let currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+
+        // State
+        let currentPanel = 'dashboard';
+        let smsData = [];
+        let targetsData = [];
+        let sentHistory = [];
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            initNavigation();
+            updateUserDisplay();
+            refreshDashboard();
+            startLiveUpdates();
+            updateTime();
+            setInterval(updateTime, 1000);
+            addLog('SYSTEM INITIALIZED', 'ok');
+        });
+
+        function toggleMenu() {
+            document.querySelector('.sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('open');
+        }
+
+        function addLog(msg, type = 'ok') {
+            const log = document.getElementById('systemLog');
+            const time = new Date().toLocaleTimeString('fr-FR');
+            const line = document.createElement('div');
+            line.className = 'line';
+            line.innerHTML = `<span class="time">[${time}]</span> <span class="${type}">${msg}</span>`;
+            log.appendChild(line);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        async function checkAuth() {
+            if (!accessToken) {
+                window.location.href = '/login';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/v1/auth/me`, {
+                    headers: { 'Authorization': `Bearer ${accessToken}` }
+                });
+
+                if (!res.ok) {
+                    const refreshToken = localStorage.getItem('refreshToken');
+                    if (refreshToken) {
+                        const refreshRes = await fetch(`${API_URL}/api/v1/auth/refresh`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ refresh_token: refreshToken })
+                        });
+
+                        if (refreshRes.ok) {
+                            const data = await refreshRes.json();
+                            accessToken = data.access_token;
+                            localStorage.setItem('accessToken', accessToken);
+                            localStorage.setItem('refreshToken', data.refresh_token);
+                            addLog('TOKEN REFRESHED', 'ok');
+                            return;
+                        }
+                    }
+                    logout();
+                } else {
+                    currentUser = await res.json();
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    updateUserDisplay();
+                    addLog(`USER AUTHENTICATED: ${currentUser.username}`, 'ok');
+                }
+            } catch (e) {
+                addLog('AUTH CHECK FAILED', 'err');
+            }
+        }
+
+        function updateUserDisplay() {
+            const userEl = document.getElementById('currentUser');
+            if (userEl && currentUser.username) {
+                userEl.textContent = `[${currentUser.username.toUpperCase()}]`;
+            }
+        }
+
+        function logout() {
+            fetch(`${API_URL}/api/v1/auth/logout`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${accessToken}` }
+            }).finally(() => {
+                localStorage.removeItem('accessToken');
+                localStorage.removeItem('refreshToken');
+                localStorage.removeItem('user');
+                window.location.href = '/login';
+            });
+        }
+
+        function initNavigation() {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+
+                    const panel = item.dataset.panel;
+                    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                    document.getElementById(panel).classList.add('active');
+                    currentPanel = panel;
+
+                    // Close mobile menu
+                    document.querySelector('.sidebar').classList.remove('open');
+                    document.getElementById('sidebarOverlay').classList.remove('open');
+
+                    if (panel === 'intercept') refreshSms();
+                    if (panel === 'targets') refreshTargets();
+                });
+            });
+
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    filterSms(tab.dataset.filter);
+                });
+            });
+
+            document.getElementById('broadcastFile').addEventListener('change', handleBroadcastFile);
+            document.getElementById('broadcastImsis').addEventListener('input', updateBroadcastCount);
+        }
+
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('fr-FR');
+        }
+
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            const options = {
+                method,
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json'
+                }
+            };
+            if (body) options.body = JSON.stringify(body);
+
+            try {
+                const res = await fetch(`${API_URL}${endpoint}`, options);
+
+                if (res.status === 401) {
+                    await checkAuth();
+                    options.headers['Authorization'] = `Bearer ${accessToken}`;
+                    const retry = await fetch(`${API_URL}${endpoint}`, options);
+                    if (retry.status === 401) {
+                        logout();
+                        return null;
+                    }
+                    document.getElementById('apiStatus').classList.add('online');
+                    return await retry.json();
+                }
+
+                document.getElementById('apiStatus').classList.add('online');
+                return await res.json();
+            } catch (e) {
+                document.getElementById('apiStatus').classList.remove('online');
+                addLog(`API ERROR: ${endpoint}`, 'err');
+                return null;
+            }
+        }
+
+        async function refreshDashboard() {
+            const stats = await apiCall('/api/v1/intercept/stats');
+            if (stats) {
+                document.getElementById('statSmsTotal').textContent = stats.total_sms || stats.total_count || 0;
+                document.getElementById('statTargets').textContent = stats.total_targets || 0;
+            }
+
+            const recent = await apiCall('/api/v1/intercept/live?limit=10');
+            if (recent && recent.sms) {
+                const tbody = document.getElementById('recentSmsTable');
+                tbody.innerHTML = recent.sms.map(sms => `
+                    <tr>
+                        <td>${formatTime(sms.timestamp)}</td>
+                        <td><span class="badge badge-${sms.direction.toLowerCase()}">${sms.direction}</span></td>
+                        <td class="imsi">${truncate(sms.src_imsi, 15) || '-'}</td>
+                        <td class="imsi">${truncate(sms.dst_imsi, 15) || '-'}</td>
+                        <td>${truncate(sms.user_data, 35)}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        async function refreshSms() {
+            const data = await apiCall('/api/v1/intercept/live?limit=100');
+            if (data && data.sms) {
+                smsData = data.sms;
+                renderSmsTable(smsData);
+                addLog(`LOADED ${smsData.length} SMS`, 'ok');
+            }
+        }
+
+        function renderSmsTable(data) {
+            const tbody = document.getElementById('smsTable');
+            tbody.innerHTML = data.map(sms => `
+                <tr>
+                    <td>${formatTime(sms.timestamp)}</td>
+                    <td><span class="badge badge-${sms.direction.toLowerCase()}">${sms.direction}</span></td>
+                    <td class="imsi">${truncate(sms.src_imsi, 12) || '-'}</td>
+                    <td class="imsi">${truncate(sms.dst_imsi, 12) || '-'}</td>
+                    <td>${truncate(sms.user_data, 40)}</td>
+                    <td>
+                        <button class="btn" onclick="replyToSms('${sms.src_imsi}')" style="padding:0.2rem 0.4rem;">></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterSms(filter) {
+            if (filter === 'all') {
+                renderSmsTable(smsData);
+            } else {
+                renderSmsTable(smsData.filter(s => s.direction.toLowerCase() === filter));
+            }
+        }
+
+        let selectedTargets = new Set();
+
+        async function refreshTargets() {
+            const data = await apiCall('/api/v1/targets');
+            if (data && data.targets) {
+                targetsData = data.targets;
+                renderTargetsTable(targetsData);
+                document.getElementById('targetCount').textContent = targetsData.length;
+                addLog(`LOADED ${targetsData.length} TARGETS`, 'ok');
+            }
+        }
+
+        function renderTargetsTable(targets) {
+            const tbody = document.getElementById('targetsTable');
+            tbody.innerHTML = targets.map(t => `
+                <tr>
+                    <td><input type="checkbox" class="target-checkbox" data-imsi="${t.imsi}" onchange="updateSelection()" ${selectedTargets.has(t.imsi) ? 'checked' : ''}></td>
+                    <td class="imsi">${t.imsi}</td>
+                    <td>${t.msisdn || '-'}</td>
+                    <td>${t.operator || '-'}</td>
+                    <td>${t.country || '-'}</td>
+                    <td>${t.sms_count || 0}</td>
+                    <td>${formatTime(t.last_seen)}</td>
+                    <td style="display:flex;gap:0.25rem;">
+                        <button class="btn" onclick="sendToTarget('${t.imsi}')" style="padding:0.2rem 0.4rem;">INJ</button>
+                        <button class="btn btn-red" onclick="deleteTarget('${t.imsi}')" style="padding:0.2rem 0.4rem;">DEL</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterTargets() {
+            const search = document.getElementById('targetSearchInput').value.toLowerCase();
+            const filtered = targetsData.filter(t =>
+                t.imsi.toLowerCase().includes(search) ||
+                (t.msisdn && t.msisdn.toLowerCase().includes(search)) ||
+                (t.operator && t.operator.toLowerCase().includes(search))
+            );
+            renderTargetsTable(filtered);
+        }
+
+        function updateSelection() {
+            selectedTargets.clear();
+            document.querySelectorAll('.target-checkbox:checked').forEach(cb => {
+                selectedTargets.add(cb.dataset.imsi);
+            });
+            updateBulkActionsBar();
+        }
+
+        function updateBulkActionsBar() {
+            const bar = document.getElementById('bulkActions');
+            const count = selectedTargets.size;
+            document.getElementById('selectedCount').textContent = count;
+            bar.style.display = count > 0 ? 'block' : 'none';
+        }
+
+        function toggleSelectAll() {
+            const checked = document.getElementById('selectAllCheckbox').checked;
+            document.querySelectorAll('.target-checkbox').forEach(cb => {
+                cb.checked = checked;
+                if (checked) {
+                    selectedTargets.add(cb.dataset.imsi);
+                } else {
+                    selectedTargets.delete(cb.dataset.imsi);
+                }
+            });
+            updateBulkActionsBar();
+        }
+
+        function selectAllTargets() {
+            targetsData.forEach(t => selectedTargets.add(t.imsi));
+            renderTargetsTable(targetsData);
+            updateBulkActionsBar();
+            document.getElementById('selectAllCheckbox').checked = true;
+        }
+
+        function clearSelection() {
+            selectedTargets.clear();
+            document.querySelectorAll('.target-checkbox').forEach(cb => cb.checked = false);
+            document.getElementById('selectAllCheckbox').checked = false;
+            updateBulkActionsBar();
+        }
+
+        function bulkSendSms() {
+            if (selectedTargets.size === 0) return;
+            // Fill broadcast panel with selected IMSIs
+            const imsiList = Array.from(selectedTargets).join('\n');
+            document.getElementById('broadcastImsis').value = imsiList;
+            document.getElementById('broadcastCount').textContent = selectedTargets.size;
+            // Switch to broadcast panel
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelector('[data-panel="broadcast"]').classList.add('active');
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('broadcast').classList.add('active');
+            currentPanel = 'broadcast';
+            showToast(`${selectedTargets.size} TARGETS LOADED TO BROADCAST`, 'success');
+        }
+
+        function bulkExport() {
+            const selected = targetsData.filter(t => selectedTargets.has(t.imsi));
+            const data = JSON.stringify(selected, null, 2);
+            downloadFile(data, `targets_selected_${Date.now()}.json`, 'application/json');
+            addLog(`EXPORTED ${selected.length} TARGETS`, 'ok');
+        }
+
+        function exportAllTargets() {
+            const data = JSON.stringify(targetsData, null, 2);
+            downloadFile(data, `targets_all_${Date.now()}.json`, 'application/json');
+            addLog(`EXPORTED ${targetsData.length} TARGETS`, 'ok');
+        }
+
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importTargets() {
+            document.getElementById('importCard').style.display = 'block';
+        }
+
+        function loadImportFile(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('importImsis').value = e.target.result;
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        async function processImport() {
+            const text = document.getElementById('importImsis').value;
+            const saveToDb = document.getElementById('importSaveDb')?.checked ?? false;
+
+            if (!text.trim()) {
+                showToast('NO DATA TO IMPORT', 'error');
+                return;
+            }
+
+            if (saveToDb) {
+                // Import via API to database
+                const result = await apiCall('/api/v1/targets/import', 'POST', {
+                    csv_data: text.includes(',') ? text : `imsi\n${text.split('\n').join('\n')}`
+                });
+
+                if (result) {
+                    showToast(`${result.imported} TARGETS IMPORTED`, 'success');
+                    addLog(`IMPORTED ${result.imported} TARGETS TO DB`, 'ok');
+                    if (result.errors?.length > 0) {
+                        addLog(`IMPORT ERRORS: ${result.errors.length}`, 'warn');
+                    }
+                    loadTargets();
+                }
+            } else {
+                // Just add to broadcast list
+                const imsis = text.split('\n').map(l => l.split(',')[0].trim()).filter(l => l && l.length >= 10);
+                if (imsis.length === 0) {
+                    showToast('NO VALID IMSI FOUND', 'error');
+                    return;
+                }
+                document.getElementById('broadcastImsis').value = imsis.join('\n');
+                document.getElementById('broadcastCount').textContent = imsis.length;
+                showToast(`${imsis.length} IMSI LOADED TO BROADCAST`, 'success');
+            }
+
+            document.getElementById('importCard').style.display = 'none';
+        }
+
+        async function exportTargets() {
+            const selected = Array.from(selectedTargets);
+            if (selected.length === 0) {
+                // Export all
+                window.location.href = `${API_URL}/api/v1/targets/export`;
+            } else {
+                // Export selected as CSV download
+                const data = targetsData.filter(t => selected.includes(t.imsi));
+                const csv = 'imsi,imei,category,notes\n' + data.map(t =>
+                    `${t.imsi},${t.imei || ''},${t.category || ''},${(t.notes || '').replace(/,/g, ';')}`
+                ).join('\n');
+
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `targets_${selected.length}_export.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast(`${selected.length} TARGETS EXPORTED`, 'success');
+            }
+        }
+
+        async function addTargetManual() {
+            const imsi = prompt('Enter IMSI (15 digits):');
+            if (!imsi || imsi.length < 10) {
+                showToast('INVALID IMSI', 'error');
+                return;
+            }
+            const category = prompt('Category (suspect/vip/watch):', 'watch') || 'watch';
+            const notes = prompt('Notes (optional):') || '';
+
+            const result = await apiCall('/api/v1/targets', 'POST', { imsi, category, notes });
+            if (result) {
+                showToast('TARGET ADDED', 'success');
+                loadTargets();
+            }
+        }
+
+        async function deleteTarget(imsi) {
+            if (!confirm(`Delete target ${imsi}?`)) return;
+
+            const result = await apiCall(`/api/v1/targets/${imsi}`, 'DELETE');
+            if (result) {
+                showToast('TARGET DELETED', 'success');
+                loadTargets();
+            }
+        }
+
+        async function sendSms() {
+            const imsi = document.getElementById('sendImsi').value;
+            const sender = document.getElementById('sendSender').value;
+            const message = document.getElementById('sendMessage').value;
+
+            if (!imsi || !message) {
+                showToast('IMSI AND MESSAGE REQUIRED', 'error');
+                return;
+            }
+
+            addLog(`INJECTING SMS TO ${imsi}...`, 'warn');
+            const result = await apiCall('/api/v1/send', 'POST', { imsi, sender, text: message });
+
+            if (result && result.status === 'sent') {
+                showToast('SMS INJECTED', 'success');
+                addLog(`SMS INJECTED TO ${imsi}`, 'ok');
+                sentHistory.unshift({ time: new Date(), imsi, message, status: 'SENT' });
+                updateSentHistory();
+                clearSendForm();
+            } else {
+                showToast('INJECTION FAILED', 'error');
+                addLog(`INJECTION FAILED: ${imsi}`, 'err');
+            }
+        }
+
+        function clearSendForm() {
+            document.getElementById('sendImsi').value = '';
+            document.getElementById('sendMessage').value = '';
+        }
+
+        function updateSentHistory() {
+            const tbody = document.getElementById('sentSmsTable');
+            tbody.innerHTML = sentHistory.slice(0, 15).map(s => `
+                <tr>
+                    <td>${formatTime(s.time)}</td>
+                    <td class="imsi">${truncate(s.imsi, 12)}</td>
+                    <td>${truncate(s.message, 25)}</td>
+                    <td><span class="badge badge-success">${s.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function handleBroadcastFile(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('broadcastImsis').value = e.target.result;
+                    updateBroadcastCount();
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        function updateBroadcastCount() {
+            const text = document.getElementById('broadcastImsis').value;
+            const count = text.split('\n').filter(l => l.trim()).length;
+            document.getElementById('broadcastCount').textContent = count;
+        }
+
+        let broadcastHistory = [];
+
+        async function sendBroadcast() {
+            const imsis = document.getElementById('broadcastImsis').value
+                .split('\n')
+                .map(l => l.trim())
+                .filter(l => l && l.length >= 10);
+            const sender = document.getElementById('broadcastSender').value;
+            const message = document.getElementById('broadcastMessage').value;
+
+            if (imsis.length === 0 || !message) {
+                showToast('IMSI LIST AND MESSAGE REQUIRED', 'error');
+                return;
+            }
+
+            document.getElementById('broadcastStatus').textContent = 'EXECUTING...';
+            document.getElementById('broadcastStatus').style.color = 'var(--amber)';
+            document.getElementById('broadcastProgress').style.width = '0%';
+            document.getElementById('broadcastSent').textContent = '0';
+            document.getElementById('broadcastFailed').textContent = '0';
+            document.getElementById('stopBtn').style.display = 'inline-block';
+            addLog(`BROADCAST STARTED: ${imsis.length} TARGETS`, 'warn');
+
+            const startTime = Date.now();
+            const result = await apiCall('/api/v1/broadcast', 'POST', {
+                imsi_list: imsis,
+                sender,
+                message
+            });
+
+            document.getElementById('stopBtn').style.display = 'none';
+
+            if (result) {
+                const elapsed = (Date.now() - startTime) / 1000;
+                const rate = (result.sent / elapsed).toFixed(1);
+
+                document.getElementById('broadcastProgress').style.width = '100%';
+                document.getElementById('broadcastStatus').textContent = 'COMPLETE';
+                document.getElementById('broadcastStatus').style.color = 'var(--green)';
+                document.getElementById('broadcastSent').textContent = result.sent;
+                document.getElementById('broadcastFailed').textContent = result.failed;
+                document.getElementById('broadcastRate').textContent = rate;
+
+                // Add to history
+                broadcastHistory.unshift({
+                    time: new Date(),
+                    targets: result.total,
+                    sent: result.sent,
+                    failed: result.failed,
+                    message: message
+                });
+                renderBroadcastHistory();
+
+                showToast(`BROADCAST COMPLETE: ${result.sent}/${result.total}`, 'success');
+                addLog(`BROADCAST COMPLETE: ${result.sent}/${result.total} (${rate}/sec)`, 'ok');
+            } else {
+                document.getElementById('broadcastStatus').textContent = 'FAILED';
+                document.getElementById('broadcastStatus').style.color = 'var(--red)';
+            }
+        }
+
+        function renderBroadcastHistory() {
+            const tbody = document.getElementById('broadcastHistory');
+            if (broadcastHistory.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="color: #555; text-align: center;">No broadcasts yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = broadcastHistory.slice(0, 10).map(h => `
+                <tr>
+                    <td>${formatTime(h.time)}</td>
+                    <td>${h.targets}</td>
+                    <td style="color: var(--green);">${h.sent}</td>
+                    <td style="color: var(--red);">${h.failed}</td>
+                    <td>${truncate(h.message, 30)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function loadAllTargetsToBroadcast() {
+            if (targetsData.length === 0) {
+                showToast('NO TARGETS LOADED', 'error');
+                return;
+            }
+            const imsiList = targetsData.map(t => t.imsi).join('\n');
+            document.getElementById('broadcastImsis').value = imsiList;
+            updateBroadcastCount();
+            showToast(`${targetsData.length} TARGETS LOADED`, 'success');
+        }
+
+        function clearBroadcastList() {
+            document.getElementById('broadcastImsis').value = '';
+            document.getElementById('broadcastCount').textContent = '0';
+        }
+
+        function validateBroadcastList() {
+            const text = document.getElementById('broadcastImsis').value;
+            const lines = text.split('\n').map(l => l.trim());
+            const valid = lines.filter(l => l && l.length >= 10 && /^\d+$/.test(l));
+            const invalid = lines.filter(l => l && (l.length < 10 || !/^\d+$/.test(l)));
+
+            if (invalid.length > 0) {
+                showToast(`${invalid.length} INVALID ENTRIES FOUND`, 'error');
+                addLog(`VALIDATION: ${valid.length} valid, ${invalid.length} invalid`, 'warn');
+            } else {
+                showToast(`${valid.length} VALID ENTRIES`, 'success');
+            }
+            document.getElementById('broadcastCount').textContent = valid.length;
+        }
+
+        function updateCharCount() {
+            const msg = document.getElementById('broadcastMessage').value;
+            document.getElementById('msgCharCount').textContent = msg.length;
+        }
+
+        function loadTemplate() {
+            const template = document.getElementById('messageTemplate').value;
+            const templates = {
+                'alert': 'ALERTE SECURITE: Verifiez votre compte immediatement.',
+                'verify': 'VERIFICATION: Confirmez votre identite en repondant a ce message.',
+                'info': 'INFORMATION: Message important de la IMSI Catcher.'
+            };
+            if (templates[template]) {
+                document.getElementById('broadcastMessage').value = templates[template];
+                updateCharCount();
+            }
+        }
+
+        function stopBroadcast() {
+            // Would need API support to actually stop
+            showToast('STOP REQUESTED', 'warn');
+            addLog('BROADCAST STOP REQUESTED', 'warn');
+        }
+
+        function sendToTarget(imsi) {
+            document.getElementById('modalImsi').value = imsi;
+            document.getElementById('sendModal').classList.add('active');
+        }
+
+        async function sendModalSms() {
+            const imsi = document.getElementById('modalImsi').value;
+            const message = document.getElementById('modalMessage').value;
+
+            const result = await apiCall('/api/v1/send', 'POST', {
+                imsi,
+                sender: 'ALERT',
+                text: message
+            });
+
+            if (result && result.status === 'sent') {
+                showToast('SMS INJECTED', 'success');
+                closeModal('sendModal');
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function replyToSms(imsi) {
+            sendToTarget(imsi);
+        }
+
+        function startLiveUpdates() {
+            setInterval(async () => {
+                if (currentPanel === 'dashboard') {
+                    refreshDashboard();
+                }
+
+                const recent = await apiCall('/api/v1/intercept/live?limit=5');
+                if (recent && recent.sms) {
+                    const panel = document.getElementById('liveSmsPanel');
+                    panel.innerHTML = recent.sms.map(sms => `
+                        <div class="sms-item">
+                            <div class="meta">
+                                <span class="direction ${sms.direction.toLowerCase()}">${sms.direction}</span>
+                                <span>${formatTime(sms.timestamp)}</span>
+                            </div>
+                            <div class="content">${truncate(sms.user_data, 60)}</div>
+                        </div>
+                    `).join('');
+                }
+            }, 5000);
+        }
+
+        async function testConnection() {
+            addLog('TESTING CONNECTION...', 'warn');
+            const result = await apiCall('/api/v1/health');
+            if (result && result.status === 'ok') {
+                showToast('CONNECTION OK', 'success');
+                addLog('CONNECTION TEST: OK', 'ok');
+            } else {
+                showToast('CONNECTION FAILED', 'error');
+                addLog('CONNECTION TEST: FAILED', 'err');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.borderColor = type === 'success' ? 'var(--green)' :
+                                      type === 'error' ? 'var(--red)' : 'var(--amber)';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function formatTime(ts) {
+            if (!ts) return '--:--:--';
+            const d = new Date(ts);
+            return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        function truncate(str, len) {
+            if (!str) return '-';
+            return str.length > len ? str.substring(0, len) + '...' : str;
+        }
+
+        function exportSms() {
+            const data = JSON.stringify(smsData, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sms_export_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            addLog('SMS DATA EXPORTED', 'ok');
+        }
+
+        async function scanFrequencies() {
+            showToast('SCANNER NOT CONNECTED', 'error');
+            addLog('PASSIVE SCANNER REQUIRES RTL-SDR', 'warn');
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Templates
+        let templatesData = [];
+
+        async function refreshTemplates() {
+            const data = await apiCall('/api/v1/templates');
+            if (data && data.templates) {
+                templatesData = data.templates;
+                renderTemplatesTable();
+                updateTemplateDropdowns();
+                addLog(`LOADED ${templatesData.length} TEMPLATES`, 'ok');
+            }
+        }
+
+        function renderTemplatesTable() {
+            const tbody = document.getElementById('templatesTable');
+            if (templatesData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="color: #555; text-align: center;">No templates</td></tr>';
+                return;
+            }
+            tbody.innerHTML = templatesData.map(t => `
+                <tr>
+                    <td>${t.name}</td>
+                    <td><span class="badge badge-${t.category === 'urgent' ? 'error' : 'success'}">${t.category}</span></td>
+                    <td>${truncate(t.content, 30)}</td>
+                    <td style="display:flex;gap:0.25rem;">
+                        <button class="btn" onclick="editTemplate('${t.name}')" style="padding:0.2rem 0.4rem;">EDIT</button>
+                        <button class="btn btn-red" onclick="deleteTemplate('${t.name}')" style="padding:0.2rem 0.4rem;">DEL</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateTemplateDropdowns() {
+            const select = document.getElementById('previewTemplate');
+            const msgTemplate = document.getElementById('messageTemplate');
+
+            const options = '<option value="">-- Select --</option>' +
+                templatesData.map(t => `<option value="${t.name}">${t.name} (${t.category})</option>`).join('');
+
+            select.innerHTML = options;
+            if (msgTemplate) msgTemplate.innerHTML = options;
+        }
+
+        async function saveTemplate() {
+            const name = document.getElementById('templateName').value;
+            const category = document.getElementById('templateCategory').value;
+            const content = document.getElementById('templateContent').value;
+            const variables = document.getElementById('templateVars').value;
+
+            if (!name || !content) {
+                showToast('NAME AND CONTENT REQUIRED', 'error');
+                return;
+            }
+
+            const result = await apiCall('/api/v1/templates', 'POST', {
+                name, category, content,
+                variables: variables.split(',').map(v => v.trim()).filter(v => v)
+            });
+
+            if (result) {
+                showToast('TEMPLATE SAVED', 'success');
+                addLog(`TEMPLATE CREATED: ${name}`, 'ok');
+                refreshTemplates();
+                document.getElementById('templateName').value = '';
+                document.getElementById('templateContent').value = '';
+                document.getElementById('templateVars').value = '';
+            }
+        }
+
+        async function deleteTemplate(name) {
+            if (!confirm(`Delete template "${name}"?`)) return;
+
+            const result = await apiCall(`/api/v1/templates/${name}`, 'DELETE');
+            if (result) {
+                showToast('TEMPLATE DELETED', 'success');
+                refreshTemplates();
+            }
+        }
+
+        function editTemplate(name) {
+            const t = templatesData.find(t => t.name === name);
+            if (t) {
+                document.getElementById('templateName').value = t.name;
+                document.getElementById('templateCategory').value = t.category;
+                document.getElementById('templateContent').value = t.content;
+                document.getElementById('templateVars').value = (t.variables || []).join(', ');
+            }
+        }
+
+        function loadTemplatePreview() {
+            const name = document.getElementById('previewTemplate').value;
+            const t = templatesData.find(t => t.name === name);
+            if (t) {
+                document.getElementById('templateOutput').textContent = t.content;
+                if (t.variables && t.variables.length > 0) {
+                    const vars = {};
+                    t.variables.forEach(v => vars[v] = `{${v}}`);
+                    document.getElementById('previewVars').value = JSON.stringify(vars);
+                }
+            }
+        }
+
+        function renderTemplatePreview() {
+            const name = document.getElementById('previewTemplate').value;
+            const varsStr = document.getElementById('previewVars').value;
+            const t = templatesData.find(t => t.name === name);
+
+            if (!t) {
+                showToast('SELECT A TEMPLATE', 'error');
+                return;
+            }
+
+            try {
+                const vars = varsStr ? JSON.parse(varsStr) : {};
+                let rendered = t.content;
+                Object.keys(vars).forEach(key => {
+                    rendered = rendered.replace(new RegExp(`\\{${key}\\}`, 'g'), vars[key]);
+                });
+                document.getElementById('templateOutput').textContent = rendered;
+            } catch (e) {
+                showToast('INVALID JSON VARIABLES', 'error');
+            }
+        }
+
+        function useTemplateForSms() {
+            const content = document.getElementById('templateOutput').textContent;
+            document.getElementById('sendMessage').value = content;
+            // Switch to send panel
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelector('[data-panel="send"]').classList.add('active');
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('send').classList.add('active');
+            showToast('TEMPLATE LOADED TO SMS FORM', 'success');
+        }
+
+        // Schedule
+        let scheduleData = [];
+
+        async function refreshSchedule() {
+            const data = await apiCall('/api/v1/schedule');
+            if (data && data.jobs) {
+                scheduleData = data.jobs;
+                renderScheduleTable();
+                document.getElementById('schedCount').textContent = scheduleData.length;
+            }
+        }
+
+        function renderScheduleTable() {
+            const tbody = document.getElementById('scheduleTable');
+            if (scheduleData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="color: #555; text-align: center;">No scheduled SMS</td></tr>';
+                return;
+            }
+            tbody.innerHTML = scheduleData.map(j => `
+                <tr>
+                    <td>${j.id}</td>
+                    <td class="imsi">${truncate(j.imsi, 12)}</td>
+                    <td>${formatDateTime(j.scheduled_time)}</td>
+                    <td><span class="badge badge-${j.priority === 'urgent' ? 'error' : j.priority === 'high' ? 'mo' : 'success'}">${j.priority}</span></td>
+                    <td><span class="badge badge-${j.status === 'pending' ? 'mo' : j.status === 'sent' ? 'success' : 'error'}">${j.status}</span></td>
+                    <td>
+                        <button class="btn btn-red" onclick="cancelScheduled('${j.id}')" style="padding:0.2rem 0.4rem;">CANCEL</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function scheduleSms() {
+            const imsi = document.getElementById('schedImsi').value;
+            const sender = document.getElementById('schedSender').value;
+            const message = document.getElementById('schedMessage').value;
+            const date = document.getElementById('schedDate').value;
+            const time = document.getElementById('schedTime').value;
+            const priority = document.getElementById('schedPriority').value;
+            const retries = parseInt(document.getElementById('schedRetries').value);
+
+            if (!imsi || !message || !date || !time) {
+                showToast('ALL FIELDS REQUIRED', 'error');
+                return;
+            }
+
+            const scheduledTime = new Date(`${date}T${time}`).toISOString();
+
+            const result = await apiCall('/api/v1/send/schedule', 'POST', {
+                imsi, sender, text: message,
+                scheduled_time: scheduledTime,
+                priority,
+                max_retries: retries
+            });
+
+            if (result) {
+                showToast('SMS SCHEDULED', 'success');
+                addLog(`SMS SCHEDULED FOR ${date} ${time}`, 'ok');
+                refreshSchedule();
+                clearScheduleForm();
+            }
+        }
+
+        function clearScheduleForm() {
+            document.getElementById('schedImsi').value = '';
+            document.getElementById('schedMessage').value = '';
+            document.getElementById('schedDate').value = '';
+            document.getElementById('schedTime').value = '';
+        }
+
+        async function cancelScheduled(id) {
+            if (!confirm(`Cancel scheduled SMS #${id}?`)) return;
+
+            const result = await apiCall(`/api/v1/schedule/${id}`, 'DELETE');
+            if (result) {
+                showToast('SCHEDULED SMS CANCELLED', 'success');
+                refreshSchedule();
+            }
+        }
+
+        async function clearAllScheduled() {
+            if (!confirm('Cancel ALL scheduled SMS?')) return;
+
+            const result = await apiCall('/api/v1/schedule/clear', 'POST');
+            if (result) {
+                showToast('ALL SCHEDULED SMS CLEARED', 'success');
+                refreshSchedule();
+            }
+        }
+
+        function formatDateTime(ts) {
+            if (!ts) return '--';
+            const d = new Date(ts);
+            return d.toLocaleString('fr-FR', {
+                day: '2-digit', month: '2-digit',
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        // Security
+        async function refreshAuditLog() {
+            const data = await apiCall('/api/v1/audit');
+            if (data && data.logs) {
+                const tbody = document.getElementById('auditTable');
+                tbody.innerHTML = data.logs.slice(0, 50).map(l => `
+                    <tr>
+                        <td>${formatTime(l.timestamp)}</td>
+                        <td>${l.username || '-'}</td>
+                        <td>${l.action}</td>
+                        <td>${l.ip_address || '-'}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        async function refreshIdsAlerts() {
+            const data = await apiCall('/api/v1/security/alerts');
+            if (data && data.alerts) {
+                const tbody = document.getElementById('idsTable');
+                if (data.alerts.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="color: var(--green); text-align: center;">No alerts - System secure</td></tr>';
+                } else {
+                    tbody.innerHTML = data.alerts.map(a => `
+                        <tr>
+                            <td>${formatTime(a.timestamp)}</td>
+                            <td>${a.alert_type}</td>
+                            <td>${a.source_ip}</td>
+                            <td><span class="badge badge-${a.severity === 'high' ? 'error' : 'mo'}">${a.severity}</span></td>
+                        </tr>
+                    `).join('');
+                }
+                document.getElementById('secIdsAlerts').textContent = data.alerts.length;
+            }
+        }
+
+        async function refreshSecurityStats() {
+            const data = await apiCall('/api/v1/security/stats');
+            if (data) {
+                document.getElementById('secFailedLogins').textContent = data.failed_logins_24h || 0;
+                document.getElementById('secBlockedIps').textContent = data.blocked_ips || 0;
+                document.getElementById('secActiveSessions').textContent = data.active_sessions || 1;
+            }
+        }
+
+        async function refreshUsers() {
+            const data = await apiCall('/api/v1/users');
+            if (data && data.users) {
+                const tbody = document.getElementById('usersTable');
+                tbody.innerHTML = data.users.map(u => `
+                    <tr>
+                        <td>${u.username}</td>
+                        <td><span class="badge badge-${u.role === 'admin' ? 'error' : 'success'}">${u.role}</span></td>
+                        <td>${u.totp_enabled ? '✓' : '✗'}</td>
+                        <td>${formatTime(u.last_login)}</td>
+                        <td><span class="badge badge-${u.active ? 'success' : 'error'}">${u.active ? 'ACTIVE' : 'DISABLED'}</span></td>
+                        <td>
+                            <button class="btn" onclick="editUser('${u.username}')" style="padding:0.2rem 0.4rem;">EDIT</button>
+                            ${u.username !== 'admin' ? `<button class="btn btn-red" onclick="deleteUser('${u.username}')" style="padding:0.2rem 0.4rem;">DEL</button>` : ''}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function showAddUserForm() {
+            const username = prompt('Enter username:');
+            if (!username) return;
+            const password = prompt('Enter password (min 8 chars):');
+            if (!password || password.length < 8) {
+                showToast('PASSWORD TOO SHORT', 'error');
+                return;
+            }
+            const role = prompt('Role (admin/operator):', 'operator');
+
+            createUser(username, password, role);
+        }
+
+        async function createUser(username, password, role) {
+            const result = await apiCall('/api/v1/users', 'POST', { username, password, role });
+            if (result) {
+                showToast('USER CREATED', 'success');
+                addLog(`USER CREATED: ${username}`, 'ok');
+                refreshUsers();
+            }
+        }
+
+        async function deleteUser(username) {
+            if (!confirm(`Delete user "${username}"?`)) return;
+
+            const result = await apiCall(`/api/v1/users/${username}`, 'DELETE');
+            if (result) {
+                showToast('USER DELETED', 'success');
+                refreshUsers();
+            }
+        }
+
+        // Osmocom Status
+        async function refreshOsmocomStatus() {
+            const data = await apiCall('/api/v1/osmocom/status');
+            if (data) {
+                const statusDiv = document.getElementById('systemStatus');
+                statusDiv.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                        <div>
+                            <div style="color: #888; margin-bottom: 0.5rem;">HLR</div>
+                            <span class="badge badge-${data.hlr === 'running' ? 'success' : 'error'}">${data.hlr || 'UNKNOWN'}</span>
+                        </div>
+                        <div>
+                            <div style="color: #888; margin-bottom: 0.5rem;">MSC</div>
+                            <span class="badge badge-${data.msc === 'running' ? 'success' : 'error'}">${data.msc || 'UNKNOWN'}</span>
+                        </div>
+                        <div>
+                            <div style="color: #888; margin-bottom: 0.5rem;">BSC</div>
+                            <span class="badge badge-${data.bsc === 'running' ? 'success' : 'error'}">${data.bsc || 'UNKNOWN'}</span>
+                        </div>
+                        <div>
+                            <div style="color: #888; margin-bottom: 0.5rem;">BTS</div>
+                            <span class="badge badge-${data.bts === 'running' ? 'success' : 'error'}">${data.bts || 'UNKNOWN'}</span>
+                        </div>
+                        <div>
+                            <div style="color: #888; margin-bottom: 0.5rem;">TRX (LimeSDR)</div>
+                            <span class="badge badge-${data.trx === 'running' ? 'success' : 'error'}">${data.trx || 'UNKNOWN'}</span>
+                        </div>
+                        <div>
+                            <div style="color: #888; margin-bottom: 0.5rem;">ARFCN</div>
+                            <span style="color: var(--green);">${data.arfcn || '---'}</span>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                        <div style="display: flex; gap: 2rem;">
+                            <div>TX Power: <span style="color: var(--amber);">${data.tx_power || '---'} dBm</span></div>
+                            <div>TX Atten: <span style="color: var(--amber);">${data.tx_atten || '---'}</span></div>
+                            <div>Subscribers: <span style="color: var(--green);">${data.subscribers || 0}</span></div>
+                        </div>
+                    </div>
+                `;
+
+                // Update BTS status dot
+                const btsStatus = document.getElementById('btsStatus');
+                if (data.bts === 'running' && data.trx === 'running') {
+                    btsStatus.classList.add('online');
+                } else {
+                    btsStatus.classList.remove('online');
+                }
+            }
+        }
+
+        // Load data on panel switch
+        const originalInitNav = initNavigation;
+        initNavigation = function() {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const panel = item.dataset.panel;
+                    if (panel === 'templates') refreshTemplates();
+                    if (panel === 'schedule') refreshSchedule();
+                    if (panel === 'security') {
+                        refreshAuditLog();
+                        refreshIdsAlerts();
+                        refreshSecurityStats();
+                        refreshUsers();
+                    }
+                    if (panel === 'config') refreshOsmocomStatus();
+                });
+            });
+
+            // Call original
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+
+                    const panel = item.dataset.panel;
+                    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                    document.getElementById(panel).classList.add('active');
+                    currentPanel = panel;
+
+                    document.querySelector('.sidebar').classList.remove('open');
+                    document.getElementById('sidebarOverlay').classList.remove('open');
+
+                    if (panel === 'intercept') refreshSms();
+                    if (panel === 'targets') refreshTargets();
+                });
+            });
+
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    filterSms(tab.dataset.filter);
+                });
+            });
+
+            document.getElementById('broadcastFile').addEventListener('change', handleBroadcastFile);
+            document.getElementById('broadcastImsis').addEventListener('input', updateBroadcastCount);
+        };
+
+        // Initial load of config panel
+        setTimeout(() => {
+            refreshOsmocomStatus();
+            refreshTemplates();
+        }, 1000);
+
+        // SIM Profiles
+        let simProfilesData = [];
+
+        async function refreshSIMProfiles() {
+            const data = await apiCall('/api/v1/sim');
+            if (data && data.profiles) {
+                simProfilesData = data.profiles;
+                renderSIMTable();
+                document.getElementById('simCount').textContent = simProfilesData.length;
+                addLog(`LOADED ${simProfilesData.length} SIM PROFILES`, 'ok');
+            }
+        }
+
+        function renderSIMTable() {
+            const tbody = document.getElementById('simTable');
+            if (simProfilesData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="color: #555; text-align: center;">No SIM profiles</td></tr>';
+                return;
+            }
+            tbody.innerHTML = simProfilesData.map(p => `
+                <tr>
+                    <td class="imsi">${p.imsi}</td>
+                    <td>${p.msisdn || '-'}</td>
+                    <td>${p.imei || '-'}</td>
+                    <td>${p.operator || '-'}</td>
+                    <td>${p.country || '-'}</td>
+                    <td>${truncate(p.notes, 20) || '-'}</td>
+                    <td style="display:flex;gap:0.25rem;">
+                        <button class="btn" onclick="sendToSIM('${p.imsi}')" style="padding:0.2rem 0.4rem;">SMS</button>
+                        <button class="btn btn-red" onclick="deleteSIMProfile('${p.imsi}')" style="padding:0.2rem 0.4rem;">DEL</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function saveSIMProfile() {
+            const imsi = document.getElementById('simImsi').value.trim();
+            if (!imsi || imsi.length < 10) {
+                showToast('VALID IMSI REQUIRED', 'error');
+                return;
+            }
+
+            const profile = {
+                imsi: imsi,
+                msisdn: document.getElementById('simMsisdn').value.trim(),
+                imei: document.getElementById('simImei').value.trim(),
+                operator: document.getElementById('simOperator').value,
+                country: document.getElementById('simCountry').value,
+                notes: document.getElementById('simNotes').value.trim()
+            };
+
+            const result = await apiCall('/api/v1/sim', 'POST', profile);
+            if (result) {
+                showToast('SIM PROFILE SAVED', 'success');
+                addLog(`SIM PROFILE ADDED: ${imsi}`, 'ok');
+                refreshSIMProfiles();
+                // Clear form
+                document.getElementById('simImsi').value = '';
+                document.getElementById('simMsisdn').value = '';
+                document.getElementById('simImei').value = '';
+                document.getElementById('simNotes').value = '';
+            }
+        }
+
+        async function deleteSIMProfile(imsi) {
+            if (!confirm(`Delete SIM profile ${imsi}?`)) return;
+
+            const result = await apiCall(`/api/v1/sim/${imsi}`, 'DELETE');
+            if (result) {
+                showToast('SIM PROFILE DELETED', 'success');
+                refreshSIMProfiles();
+            }
+        }
+
+        function sendToSIM(imsi) {
+            document.getElementById('qsImsi').value = imsi;
+            document.getElementById('qsSender').focus();
+            // Scroll to quick send
+            document.getElementById('senderid').scrollTo({ top: document.getElementById('senderid').scrollHeight, behavior: 'smooth' });
+        }
+
+        async function lookupByMsisdn() {
+            const msisdn = document.getElementById('lookupMsisdn').value.trim();
+            if (!msisdn) {
+                showToast('MSISDN REQUIRED', 'error');
+                return;
+            }
+
+            const result = await apiCall(`/api/v1/sim/lookup/msisdn/${encodeURIComponent(msisdn)}`);
+            const resultDiv = document.getElementById('lookupResult');
+            const dataDiv = document.getElementById('lookupData');
+
+            if (result && result.imsi) {
+                resultDiv.style.display = 'block';
+                resultDiv.style.borderColor = 'var(--green)';
+                dataDiv.innerHTML = `
+                    <div><strong>IMSI:</strong> <span class="imsi">${result.imsi}</span></div>
+                    <div><strong>MSISDN:</strong> ${result.msisdn}</div>
+                    <div><strong>IMEI:</strong> ${result.imei || '-'}</div>
+                    <div><strong>Operator:</strong> ${result.operator || '-'}</div>
+                    <div><strong>Country:</strong> ${result.country || '-'}</div>
+                `;
+            } else {
+                resultDiv.style.display = 'block';
+                resultDiv.style.borderColor = 'var(--red)';
+                dataDiv.innerHTML = '<span style="color: var(--red);">No SIM found for this MSISDN</span>';
+            }
+        }
+
+        function decodeMccMnc() {
+            const mcc = document.getElementById('mccInput').value.trim();
+            const mnc = document.getElementById('mncInput').value.trim();
+
+            const operators = {
+                '208-01': 'Orange France',
+                '208-10': 'SFR',
+                '208-15': 'Free Mobile',
+                '208-20': 'Bouygues Telecom',
+                '208-26': 'NRJ Mobile',
+                '206-01': 'Proximus (BE)',
+                '206-10': 'Orange Belgium',
+                '228-01': 'Swisscom (CH)',
+                '228-02': 'Sunrise (CH)',
+            };
+
+            const countries = {
+                '208': 'France',
+                '206': 'Belgique',
+                '228': 'Suisse',
+                '222': 'Italie',
+                '214': 'Espagne',
+                '262': 'Allemagne',
+            };
+
+            const key = `${mcc}-${mnc}`;
+            const operator = operators[key] || 'Unknown';
+            const country = countries[mcc] || 'Unknown';
+
+            document.getElementById('mccResult').innerHTML = `
+                <strong>Country:</strong> ${country}<br>
+                <strong>Operator:</strong> ${operator}
+            `;
+        }
+
+        // Sender ID
+        async function validateSenderID() {
+            const value = document.getElementById('sidValue').value.trim();
+            const type = document.getElementById('sidType').value;
+
+            if (!value) {
+                showToast('SENDER ID VALUE REQUIRED', 'error');
+                return;
+            }
+
+            const body = { value };
+            if (type) body.type = type;
+
+            const result = await apiCall('/api/v1/sender/validate', 'POST', body);
+            const resultDiv = document.getElementById('sidResult');
+            resultDiv.style.display = 'block';
+
+            if (result && result.valid) {
+                resultDiv.style.borderColor = 'var(--green)';
+                resultDiv.innerHTML = `
+                    <span style="color: var(--green);">✓ VALID</span><br>
+                    <strong>Value:</strong> ${result.value}<br>
+                    <strong>Type:</strong> ${result.type}<br>
+                    <strong>Max Length:</strong> ${result.max_length}
+                `;
+            } else {
+                resultDiv.style.borderColor = 'var(--red)';
+                resultDiv.innerHTML = `
+                    <span style="color: var(--red);">✗ INVALID</span><br>
+                    <strong>Error:</strong> ${result?.error || 'Validation failed'}
+                `;
+            }
+        }
+
+        function useSenderPreset(value) {
+            document.getElementById('sidValue').value = value;
+            document.getElementById('qsSender').value = value;
+            document.getElementById('broadcastSender').value = value;
+            document.getElementById('sendSender').value = value;
+            showToast(`SENDER SET: ${value}`, 'success');
+        }
+
+        // Shortcodes
+        let shortcodesData = [];
+
+        async function refreshShortcodes() {
+            const data = await apiCall('/api/v1/shortcodes');
+            if (data && data.shortcodes) {
+                shortcodesData = data.shortcodes;
+                renderShortcodesTable();
+            }
+        }
+
+        function renderShortcodesTable() {
+            const tbody = document.getElementById('shortcodesTable');
+            if (shortcodesData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="color: #555; text-align: center;">No shortcodes</td></tr>';
+                return;
+            }
+            tbody.innerHTML = shortcodesData.map(sc => `
+                <tr>
+                    <td><span class="imsi">${sc.code}</span></td>
+                    <td>${sc.name}</td>
+                    <td>${sc.description || '-'}</td>
+                    <td><span class="badge badge-${sc.category === 'emergency' ? 'error' : 'success'}">${sc.category}</span></td>
+                    <td>
+                        <button class="btn" onclick="useSenderPreset('${sc.code}')" style="padding:0.2rem 0.4rem;">USE</button>
+                        ${sc.category === 'custom' ? `<button class="btn btn-red" onclick="deleteShortcode('${sc.code}')" style="padding:0.2rem 0.4rem;">DEL</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showAddShortcode() {
+            document.getElementById('addShortcodeForm').style.display = 'block';
+        }
+
+        function hideAddShortcode() {
+            document.getElementById('addShortcodeForm').style.display = 'none';
+            document.getElementById('scCode').value = '';
+            document.getElementById('scName').value = '';
+            document.getElementById('scDesc').value = '';
+        }
+
+        async function saveShortcode() {
+            const code = document.getElementById('scCode').value.trim();
+            const name = document.getElementById('scName').value.trim();
+            const desc = document.getElementById('scDesc').value.trim();
+
+            if (!code || !name) {
+                showToast('CODE AND NAME REQUIRED', 'error');
+                return;
+            }
+
+            const result = await apiCall('/api/v1/shortcodes', 'POST', {
+                code, name, description: desc, category: 'custom'
+            });
+
+            if (result) {
+                showToast('SHORTCODE ADDED', 'success');
+                hideAddShortcode();
+                refreshShortcodes();
+            }
+        }
+
+        async function deleteShortcode(code) {
+            if (!confirm(`Delete shortcode ${code}?`)) return;
+
+            const result = await apiCall(`/api/v1/shortcodes/${code}`, 'DELETE');
+            if (result) {
+                showToast('SHORTCODE DELETED', 'success');
+                refreshShortcodes();
+            }
+        }
+
+        // Quick Send
+        async function quickSendSms() {
+            const imsi = document.getElementById('qsImsi').value.trim();
+            const sender = document.getElementById('qsSender').value.trim();
+            const message = document.getElementById('qsMessage').value.trim();
+
+            if (!imsi || !message) {
+                showToast('IMSI AND MESSAGE REQUIRED', 'error');
+                return;
+            }
+
+            const result = await apiCall('/api/v1/send', 'POST', {
+                imsi, sender, text: message
+            });
+
+            if (result && result.status === 'sent') {
+                showToast('SMS SENT', 'success');
+                addLog(`SMS SENT TO ${imsi} FROM "${sender}"`, 'ok');
+                document.getElementById('qsMessage').value = '';
+            } else {
+                showToast('SEND FAILED', 'error');
+            }
+        }
+
+        // Load data on panel switch (extended)
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const panel = item.dataset.panel;
+                    if (panel === 'sim') refreshSIMProfiles();
+                    if (panel === 'senderid') refreshShortcodes();
+                });
+            });
+        });
+    </script>
+</body>
+</html>

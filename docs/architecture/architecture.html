@@ -1,0 +1,385 @@
+<title>IMSI Catcher Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg-card: #12121a;
+  --bg-card-hover: #1a1a25;
+  --border: #2a2a3a;
+  --text: #e4e4e7;
+  --text-muted: #71717a;
+  --accent: #3b82f6;
+  --accent-glow: rgba(59, 130, 246, 0.3);
+  --green: #22c55e;
+  --orange: #f97316;
+  --purple: #a855f7;
+  --red: #ef4444;
+  --cyan: #06b6d4;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f8fafc;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --accent: #2563eb;
+    --accent-glow: rgba(37, 99, 235, 0.15);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --accent: #2563eb;
+  --accent-glow: rgba(37, 99, 235, 0.15);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2rem;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-bottom: 2rem;
+}
+
+.diagram {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem;
+  overflow-x: auto;
+}
+
+.diagram svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.node {
+  fill: var(--bg-card);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+.node-hardware { stroke: var(--orange); }
+.node-osmocom { stroke: var(--green); }
+.node-python { stroke: var(--accent); }
+.node-storage { stroke: var(--purple); }
+
+.node-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text);
+}
+.node-sublabel {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  fill: var(--text-muted);
+}
+
+.connector {
+  stroke: var(--border);
+  stroke-width: 1.5;
+  fill: none;
+}
+.connector-data {
+  stroke: var(--accent);
+  stroke-dasharray: 4 2;
+}
+
+.arrow {
+  fill: var(--border);
+}
+.arrow-data {
+  fill: var(--accent);
+}
+
+.section-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--text-muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 2px solid;
+}
+.legend-hardware { border-color: var(--orange); background: rgba(249,115,22,0.1); }
+.legend-osmocom { border-color: var(--green); background: rgba(34,197,94,0.1); }
+.legend-python { border-color: var(--accent); background: rgba(59,130,246,0.1); }
+.legend-storage { border-color: var(--purple); background: rgba(168,85,247,0.1); }
+
+@media (max-width: 600px) {
+  .diagram { padding: 1rem; }
+  h1 { font-size: 1.25rem; }
+}
+</style>
+
+<div class="container">
+  <h1>IMSI Catcher Platform</h1>
+  <p class="subtitle">System Architecture — GSM Interception Stack</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg">
+      <!-- Section Labels -->
+      <text x="120" y="25" class="section-label">HARDWARE</text>
+      <text x="400" y="25" class="section-label">OSMOCOM STACK</text>
+      <text x="650" y="25" class="section-label">APPLICATION</text>
+
+      <!-- Hardware Layer -->
+      <g transform="translate(40, 45)">
+        <rect x="0" y="0" width="140" height="60" rx="8" class="node node-hardware"/>
+        <text x="70" y="28" text-anchor="middle" class="node-label">LimeSDR Mini</text>
+        <text x="70" y="42" text-anchor="middle" class="node-sublabel">TX/RX 700MHz-3.8GHz</text>
+      </g>
+
+      <g transform="translate(40, 130)">
+        <rect x="0" y="0" width="140" height="60" rx="8" class="node node-hardware"/>
+        <text x="70" y="28" text-anchor="middle" class="node-label">RTL-SDR v3</text>
+        <text x="70" y="42" text-anchor="middle" class="node-sublabel">RX Only (Passive)</text>
+      </g>
+
+      <g transform="translate(40, 215)">
+        <rect x="0" y="0" width="140" height="60" rx="8" class="node node-hardware"/>
+        <text x="70" y="28" text-anchor="middle" class="node-label">Android Phone</text>
+        <text x="70" y="42" text-anchor="middle" class="node-sublabel">ADB Bridge</text>
+      </g>
+
+      <!-- Osmocom Stack -->
+      <g transform="translate(230, 45)">
+        <rect x="0" y="0" width="120" height="50" rx="6" class="node node-osmocom"/>
+        <text x="60" y="22" text-anchor="middle" class="node-label">osmo-trx</text>
+        <text x="60" y="36" text-anchor="middle" class="node-sublabel">SDR Interface</text>
+      </g>
+
+      <g transform="translate(380, 45)">
+        <rect x="0" y="0" width="120" height="50" rx="6" class="node node-osmocom"/>
+        <text x="60" y="22" text-anchor="middle" class="node-label">osmo-bts</text>
+        <text x="60" y="36" text-anchor="middle" class="node-sublabel">Base Station</text>
+      </g>
+
+      <g transform="translate(380, 115)">
+        <rect x="0" y="0" width="120" height="50" rx="6" class="node node-osmocom"/>
+        <text x="60" y="22" text-anchor="middle" class="node-label">osmo-bsc</text>
+        <text x="60" y="36" text-anchor="middle" class="node-sublabel">BSC Controller</text>
+      </g>
+
+      <g transform="translate(380, 185)">
+        <rect x="0" y="0" width="120" height="50" rx="6" class="node node-osmocom"/>
+        <text x="60" y="22" text-anchor="middle" class="node-label">osmo-msc</text>
+        <text x="60" y="36" text-anchor="middle" class="node-sublabel">SMS Routing</text>
+      </g>
+
+      <g transform="translate(230, 185)">
+        <rect x="0" y="0" width="120" height="50" rx="6" class="node node-osmocom"/>
+        <text x="60" y="22" text-anchor="middle" class="node-label">osmo-hlr</text>
+        <text x="60" y="36" text-anchor="middle" class="node-sublabel">Subscribers</text>
+      </g>
+
+      <g transform="translate(230, 115)">
+        <rect x="0" y="0" width="120" height="50" rx="6" class="node node-osmocom"/>
+        <text x="60" y="22" text-anchor="middle" class="node-label">osmo-mgw</text>
+        <text x="60" y="36" text-anchor="middle" class="node-sublabel">Media Gateway</text>
+      </g>
+
+      <!-- Python Application Layer -->
+      <g transform="translate(550, 45)">
+        <rect x="0" y="0" width="130" height="55" rx="6" class="node node-python"/>
+        <text x="65" y="24" text-anchor="middle" class="node-label">SMS Interceptor</text>
+        <text x="65" y="40" text-anchor="middle" class="node-sublabel">MO/MT Capture</text>
+      </g>
+
+      <g transform="translate(550, 115)">
+        <rect x="0" y="0" width="130" height="55" rx="6" class="node node-python"/>
+        <text x="65" y="24" text-anchor="middle" class="node-label">SMS Injector</text>
+        <text x="65" y="40" text-anchor="middle" class="node-sublabel">VTY Telnet</text>
+      </g>
+
+      <g transform="translate(550, 185)">
+        <rect x="0" y="0" width="130" height="55" rx="6" class="node node-python"/>
+        <text x="65" y="24" text-anchor="middle" class="node-label">Passive Scanner</text>
+        <text x="65" y="40" text-anchor="middle" class="node-sublabel">GSMTAP/gr-gsm</text>
+      </g>
+
+      <g transform="translate(700, 45)">
+        <rect x="0" y="0" width="90" height="195" rx="6" class="node node-python"/>
+        <text x="45" y="30" text-anchor="middle" class="node-label">Flask API</text>
+        <text x="45" y="50" text-anchor="middle" class="node-sublabel">REST + JWT</text>
+        <line x1="10" y1="65" x2="80" y2="65" stroke="var(--border)" stroke-width="1"/>
+        <text x="45" y="85" text-anchor="middle" class="node-sublabel">44 endpoints</text>
+        <text x="45" y="100" text-anchor="middle" class="node-sublabel">Auth + 2FA</text>
+        <text x="45" y="115" text-anchor="middle" class="node-sublabel">Rate limit</text>
+        <line x1="10" y1="130" x2="80" y2="130" stroke="var(--border)" stroke-width="1"/>
+        <text x="45" y="150" text-anchor="middle" class="node-label">Dashboard</text>
+        <text x="45" y="170" text-anchor="middle" class="node-sublabel">Real-time UI</text>
+        <text x="45" y="185" text-anchor="middle" class="node-sublabel">SSE Stream</text>
+      </g>
+
+      <!-- Storage Layer -->
+      <g transform="translate(550, 280)">
+        <rect x="0" y="0" width="130" height="50" rx="6" class="node node-storage"/>
+        <text x="65" y="22" text-anchor="middle" class="node-label">SQLite</text>
+        <text x="65" y="38" text-anchor="middle" class="node-sublabel">SMS + Targets + Auth</text>
+      </g>
+
+      <g transform="translate(700, 280)">
+        <rect x="0" y="0" width="90" height="50" rx="6" class="node node-storage"/>
+        <text x="45" y="22" text-anchor="middle" class="node-label">Logs</text>
+        <text x="45" y="38" text-anchor="middle" class="node-sublabel">Audit Trail</text>
+      </g>
+
+      <!-- External Actors -->
+      <g transform="translate(550, 370)">
+        <rect x="0" y="0" width="130" height="45" rx="6" class="node" style="stroke: var(--cyan)"/>
+        <text x="65" y="20" text-anchor="middle" class="node-label">Mobile Targets</text>
+        <text x="65" y="35" text-anchor="middle" class="node-sublabel">GSM 900/1800</text>
+      </g>
+
+      <g transform="translate(700, 370)">
+        <rect x="0" y="0" width="90" height="45" rx="6" class="node" style="stroke: var(--red)"/>
+        <text x="45" y="20" text-anchor="middle" class="node-label">Operator</text>
+        <text x="45" y="35" text-anchor="middle" class="node-sublabel">Web Browser</text>
+      </g>
+
+      <!-- Connectors -->
+      <!-- LimeSDR to osmo-trx -->
+      <path d="M180 75 L230 70" class="connector"/>
+      <polygon points="230,70 222,66 222,74" class="arrow"/>
+
+      <!-- osmo-trx to osmo-bts -->
+      <path d="M350 70 L380 70" class="connector"/>
+      <polygon points="380,70 372,66 372,74" class="arrow"/>
+
+      <!-- osmo-bts to osmo-bsc -->
+      <path d="M440 95 L440 115" class="connector"/>
+      <polygon points="440,115 436,107 444,107" class="arrow"/>
+
+      <!-- osmo-bsc to osmo-msc -->
+      <path d="M440 165 L440 185" class="connector"/>
+      <polygon points="440,185 436,177 444,177" class="arrow"/>
+
+      <!-- osmo-msc to osmo-hlr -->
+      <path d="M380 210 L350 210" class="connector"/>
+      <polygon points="350,210 358,206 358,214" class="arrow"/>
+
+      <!-- osmo-bsc to osmo-mgw -->
+      <path d="M380 140 L350 140" class="connector"/>
+      <polygon points="350,140 358,136 358,144" class="arrow"/>
+
+      <!-- osmo-msc to Interceptor (data flow) -->
+      <path d="M500 210 L550 72" class="connector connector-data"/>
+      <polygon points="550,72 544,80 550,78" class="arrow arrow-data"/>
+
+      <!-- osmo-msc to Injector (data flow) -->
+      <path d="M500 210 L550 142" class="connector connector-data"/>
+      <polygon points="550,142 542,140 544,148" class="arrow arrow-data"/>
+
+      <!-- RTL-SDR to Scanner -->
+      <path d="M180 160 Q400 160 550 212" class="connector connector-data"/>
+      <polygon points="550,212 542,208 544,216" class="arrow arrow-data"/>
+
+      <!-- Android to Scanner -->
+      <path d="M180 245 Q350 280 550 220" class="connector connector-data"/>
+
+      <!-- Interceptor to API -->
+      <path d="M680 72 L700 72" class="connector"/>
+      <polygon points="700,72 692,68 692,76" class="arrow"/>
+
+      <!-- Injector to API -->
+      <path d="M680 142 L700 142" class="connector"/>
+      <polygon points="700,142 692,138 692,146" class="arrow"/>
+
+      <!-- Scanner to API -->
+      <path d="M680 212 L700 180" class="connector"/>
+
+      <!-- API to SQLite -->
+      <path d="M745 240 L680 280" class="connector connector-data"/>
+
+      <!-- API to Logs -->
+      <path d="M745 240 L745 280" class="connector"/>
+
+      <!-- Targets to BTS (radio) -->
+      <path d="M550 392 Q440 420 440 95" class="connector" style="stroke: var(--cyan); stroke-dasharray: 8 4"/>
+
+      <!-- Operator to Dashboard -->
+      <path d="M745 370 L745 240" class="connector" style="stroke: var(--red)"/>
+      <polygon points="745,240 741,248 749,248" class="arrow" style="fill: var(--red)"/>
+    </svg>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-color legend-hardware"></div>
+      <span>Hardware (SDR/Phone)</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color legend-osmocom"></div>
+      <span>Osmocom Stack (C)</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color legend-python"></div>
+      <span>Python Application</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color legend-storage"></div>
+      <span>Storage/Logs</span>
+    </div>
+  </div>
+</div>
